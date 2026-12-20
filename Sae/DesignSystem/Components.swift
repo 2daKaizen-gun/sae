@@ -40,6 +40,105 @@ struct ScoreCard<Details: View>: View {
     }
 }
 
+/// 점수 원 — 앱 전체의 공통 모양. 홈·결과의 점수, 테스트의 자극, 앱 아이콘이 같은 "원 안의 내용"이다.
+///
+/// 남색 면(`SaeTheme.Night`) 위에 놓는다. `progress`(0...1)만큼 달빛 색 호를 그리고, 없으면 빈 고리만 둔다
+/// (오늘 아직 재지 않았을 때 — 어제 점수를 오늘처럼 보이지 않는다, 제2조). 호의 색은 점수와 상관없이 늘 같다.
+///
+/// 지름은 `@ScaledMetric`이라 글자 크기를 키우면 원도 커진다. 화면을 넘지 않도록 `maxDiameter`에서 멈춘다.
+/// 내용이 원보다 커지면(가장 큰 글자 크기) 원이 내용에 맞춰 늘어난다 — 글자를 자르지 않는다.
+struct ScoreRing<Content: View>: View {
+    /// 채울 비율. `nil`이면 빈 고리.
+    let progress: Double?
+    var lineWidth: CGFloat = 10
+    var maxDiameter: CGFloat = 320
+    @ViewBuilder var content: Content
+
+    @ScaledMetric(relativeTo: .largeTitle) private var diameter: CGFloat = 220
+
+    init(progress: Double?, diameter: CGFloat = 220, lineWidth: CGFloat = 10, maxDiameter: CGFloat = 320,
+         @ViewBuilder content: () -> Content) {
+        self.progress = progress
+        self.lineWidth = lineWidth
+        self.maxDiameter = maxDiameter
+        self.content = content()
+        _diameter = ScaledMetric(wrappedValue: diameter, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        let side = min(diameter, maxDiameter)
+        content
+            .padding(lineWidth * 2)
+            .frame(minWidth: side, minHeight: side)
+            .background {
+                ZStack {
+                    Circle().stroke(SaeTheme.Night.track, lineWidth: lineWidth)
+                    if let progress {
+                        Circle()
+                            .trim(from: 0, to: max(0, min(1, progress)))
+                            .stroke(SaeTheme.Night.text, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                }
+                .padding(lineWidth / 2)
+                .accessibilityHidden(true)
+            }
+    }
+}
+
+/// 점수 원 안의 숫자와 라벨 — "사에 점수 / 72". VoiceOver에는 한 요소("Sae score, 72")로 읽힌다.
+struct ScoreRingLabel: View {
+    let score: Int
+    var numberSize: CGFloat = 72
+
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledSize: CGFloat = 72
+
+    init(score: Int, numberSize: CGFloat = 72) {
+        self.score = score
+        self.numberSize = numberSize
+        _scaledSize = ScaledMetric(wrappedValue: numberSize, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        VStack(spacing: SaeTheme.Spacing.xs) {
+            Text("score.label")
+                .font(.footnote)
+                .foregroundStyle(SaeTheme.Night.secondaryText)
+            Text(score, format: .number)
+                .font(.system(size: scaledSize, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(SaeTheme.Night.text)
+        }
+        .multilineTextAlignment(.center)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 남색 면 위의 주 버튼 — 시안 채움, 남색 글자(9.94:1). 화면마다 하나만 쓴다.
+struct NightPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(SaeTheme.Palette.onStimulus)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, SaeTheme.Spacing.l)
+            .background(SaeTheme.Palette.stimulus, in: RoundedRectangle(cornerRadius: SaeTheme.Radius.button))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .contentShape(RoundedRectangle(cornerRadius: SaeTheme.Radius.button))
+    }
+}
+
+/// 앱 이름 「冴え」 로고 — 명조. 남색 면 위에 쓴다.
+struct SaeLogo: View {
+    var body: some View {
+        Text(verbatim: "冴え")
+            .font(SaeTheme.Typography.logo)
+            .tracking(2)
+            .foregroundStyle(SaeTheme.Night.text)
+            .accessibilityLabel(Text("app.title"))
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// 지표 한 줄 — 이름과 값. 값은 고정폭 숫자라 줄끼리 자릿수가 맞는다.
 ///
 /// 접근성 글자 크기(AX1~AX5)에서는 이름 위, 값 아래로 **세로로** 놓는다. 가로로 두면 이름이 단어 중간에서
@@ -115,4 +214,17 @@ struct NoticeText: View {
         .padding()
     }
     .background(SaeTheme.Palette.background)
+}
+
+#Preview("Score ring") {
+    VStack(spacing: SaeTheme.Spacing.xl) {
+        ScoreRing(progress: 0.72) { ScoreRingLabel(score: 72) }
+        ScoreRing(progress: nil, diameter: 160) {
+            Text("home.not_measured").foregroundStyle(SaeTheme.Night.text)
+        }
+        Button("home.measure") {}.buttonStyle(NightPrimaryButtonStyle())
+    }
+    .padding()
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(SaeTheme.Night.ground)
 }
