@@ -44,6 +44,8 @@ enum SaeTheme {
         static let idleStroke = Color(hex: 0x7F90A8)
         /// 아직 하지 않은 회차 점 #4A5B76. 면 위 2.54:1 — 진행은 접근성 라벨로도 읽힌다.
         static let pendingDot = Color(hex: 0x4A5B76)
+        /// 면 위에서 문제를 알리는 글자(무효 사유) #FF6961. 면 위 6.19:1.
+        static let problem = Color(hex: 0xFF6961)
     }
 
     /// 색 역할. 남색 면 밖의 본문 영역.

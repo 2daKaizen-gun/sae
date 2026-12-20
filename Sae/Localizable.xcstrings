@@ -484,6 +484,52 @@
         }
       }
     },
+    "home.week_gap": {
+      "comment": "Home: under the seven-day dots. Hollow circles are days with no valid score; they are not drawn as zero.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hollow circles are days without a valid measurement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白抜きの丸は、有効な測定がなかった日です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빈 동그라미는 유효한 측정이 없던 날이에요."
+          }
+        }
+      }
+    },
+    "home.week_title": {
+      "comment": "Home: heading above the last seven days of scores.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 days"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近7日"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 7일"
+          }
+        }
+      }
+    },
     "hrv.explain": {
       "comment": "Shown before the app has asked for Health access: what will be read and why, before the system prompt appears.",
       "localizations": {
@@ -1013,6 +1059,29 @@
         }
       }
     },
+    "result.evidence_title": {
+      "comment": "Result: heading above the raw metrics the score was calculated from.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where the score comes from"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点数の根拠"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점수의 근거"
+          }
+        }
+      }
+    },
     "result.false_starts": {
       "comment": "Metric row: taps before the stimulus appeared.",
       "localizations": {
@@ -1101,6 +1170,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "반응시간 중앙값"
+          }
+        }
+      }
+    },
+    "result.reference_title": {
+      "comment": "Result: title of the folded section with HRV and hand tremor, which are not part of the score.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference: HRV and hand tremor (not in the score)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参考：HRV・手の震え（点数に含まない）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "참고: 심박 변이도 · 손떨림 (점수에 포함 안 됨)"
           }
         }
       }
