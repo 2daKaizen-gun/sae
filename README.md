@@ -2,9 +2,9 @@
 
 [![Tests](https://github.com/2daKaizen-gun/sae/actions/workflows/tests.yml/badge.svg)](https://github.com/2daKaizen-gun/sae/actions/workflows/tests.yml)
 
-An iOS app that measures how alert you are with a 90-second reaction-time test, and records it as a daily score from 0 to 100. No wearable needed.
+An iOS app that measures how alert you are with a reaction-time test of about 80 seconds, and records it as a daily score from 0 to 100. No wearable needed.
 
-90秒の反応時間テストで、その日の頭の冴えを 0–100 で記録する iOS アプリです。ウェアラブル端末は使いません。
+約80秒の反応時間テストで、その日の頭の冴えを 0–100 で記録する iOS アプリです。ウェアラブル端末は使いません。
 名前は「頭が冴える」から取りました。日本語・英語・韓国語に対応しています。
 
 ## Why
