@@ -743,19 +743,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When the box turns green, tap it as fast as you can."
+            "value": "When the circle lights up, tap as fast as you can."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "四角が緑になったら、できるだけ速くタップしてください。"
+            "value": "円が光ったら、できるだけ速くタップしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "네모가 초록색이 되면 최대한 빨리 탭하세요."
+            "value": "원이 켜지면 최대한 빨리 탭하세요."
           }
         }
       }
@@ -766,19 +766,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Don't tap before it turns green — tapping early counts as a false start."
+            "value": "Don't tap before it lights up — tapping early counts as a false start."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "緑になる前にタップしないでください。早いタップはフライングになります。"
+            "value": "光る前にタップしないでください。早いタップはフライングになります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초록색이 되기 전에는 탭하지 마세요. 먼저 누르면 false start로 기록돼요."
+            "value": "켜지기 전에는 탭하지 마세요. 먼저 누르면 false start로 기록돼요."
           }
         }
       }
@@ -1313,7 +1313,7 @@
       }
     },
     "stimulus.tap": {
-      "comment": "Shown the moment the stimulus turns on; the user must tap as fast as possible.",
+      "comment": "Inside the circle the moment the stimulus turns on; the user must tap as fast as possible.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1336,47 +1336,47 @@
       }
     },
     "stimulus.wait": {
-      "comment": "Shown in the stimulus area while waiting out the inter-stimulus interval.",
+      "comment": "Under the stimulus circle during the whole test, the same while waiting and while lit.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wait for the stimulus"
+            "value": "Tap when the circle lights up"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "刺激を待つ"
+            "value": "円が光ったらタップ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자극을 기다리세요"
+            "value": "원이 켜지면 탭"
           }
         }
       }
     },
     "test.hint": {
-      "comment": "Reminder under the stimulus pad during the test.",
+      "comment": "Reminder at the bottom of the test screen.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap only when it turns green. Your times are shown at the end."
+            "value": "Don't tap before it lights up. Your times are shown at the end."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "緑になったときだけタップしてください。タイムは最後に表示されます。"
+            "value": "光る前にタップしないでください。タイムは最後に表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초록색이 됐을 때만 탭하세요. 기록은 끝난 뒤에 보여 드려요."
+            "value": "켜지기 전에는 탭하지 마세요. 기록은 끝난 뒤에 보여 드려요."
           }
         }
       }

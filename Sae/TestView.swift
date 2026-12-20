@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 import SaeTiming
 
-/// 사용자용 PVT 테스트 화면 — 자극 패드 하나와 진행 정도만 보인다. 끝나면 같은 자리에 결과가 뜬다.
+/// 사용자용 PVT 테스트 화면 — 남색 면 위의 자극 원 하나와, 원 둘레의 진행 점만 보인다. 끝나면 같은 자리에 결과가 뜬다.
 ///
 /// ## 측정은 랩과 같은 엔진으로
 /// `PVTSessionRunner`·`StimulusPad`를 **그대로** 쓴다. 이 화면은 측정 방식을 새로 만들지 않는다
@@ -23,6 +23,8 @@ struct TestView: View {
     @StateObject private var runner = PVTSessionRunner()
     @Environment(\.modelContext) private var modelContext
     @State private var didSaveFail = false
+    /// 이 세션의 패드 높이 — 처음 화면이 뜰 때 한 번 정한다.
+    @State private var padHeight: CGFloat?
 
     /// 화면 전환이 끝난 뒤 측정을 시작하기까지의 여유. 푸시 애니메이션(약 0.35초)이 도는 동안
     /// 첫 프레임을 잡지 않도록 한다. ISI가 최소 2초라 이 지연은 측정값에 들어가지 않는다(제1조 1항).
@@ -65,31 +67,59 @@ struct TestView: View {
         }
     }
 
+    /// 테스트 화면 — 남색 면 위에 자극 원 하나. 라이트/다크와 상관없이 같은 모습이다(측정 조건을 한 벌로, 제1조).
     private var testContent: some View {
-        VStack(spacing: SaeTheme.Spacing.l) {
-            Text(String(
-                format: String(localized: "test.progress"),
-                completedStimuli, PVTSessionRunner.defaultTrialCount
-            ))
-            .font(SaeTheme.Typography.metric)
-            .foregroundStyle(SaeTheme.Palette.secondaryText)
+        GeometryReader { proxy in
+            VStack(spacing: SaeTheme.Spacing.xl) {
+                Spacer(minLength: 0)
+                StimulusPad(
+                    isStimulusVisible: runner.isStimulusVisible,
+                    height: padHeight ?? Self.padHeight(forScreenHeight: proxy.size.height),
+                    progress: (completedStimuli, PVTSessionRunner.defaultTrialCount)
+                ) { sample in
+                    runner.recordTouch(sample)
+                    // 시계 계약은 사용자 화면에서도 확인한다(DEBUG에서 위반 시 멈춤). 응답 시각을 읽은 뒤라
+                    // 측정에는 영향이 없다(timing-engine §8-2).
+                    RuntimeClockCheck.verify(
+                        sampleTs: sample.timestamp, referenceTs: sample.referenceTime, source: "UITouch.timestamp"
+                    )
+                }
 
-            StimulusPad(isStimulusVisible: runner.isStimulusVisible, height: 420) { sample in
-                runner.recordTouch(sample)
-                // 시계 계약은 사용자 화면에서도 확인한다(DEBUG에서 위반 시 멈춤). 응답 시각을 읽은 뒤라
-                // 측정에는 영향이 없다(timing-engine §8-2).
-                RuntimeClockCheck.verify(
-                    sampleTs: sample.timestamp, referenceTs: sample.referenceTime, source: "UITouch.timestamp"
-                )
+                // 대기 중이든 자극 중이든 같은 문장 — 자극 프레임에 바뀌는 글자를 늘리지 않는다.
+                Text("stimulus.wait")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(SaeTheme.Night.secondaryText)
+                    .multilineTextAlignment(.center)
+
+                Spacer(minLength: 0)
+
+                Text("test.hint")
+                    .font(.footnote)
+                    .foregroundStyle(SaeTheme.Night.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-
-            NoticeText(text: Text("test.hint"))
-            Spacer()
+            .padding(SaeTheme.Spacing.l)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // 패드 높이는 처음 잰 화면 높이로 **한 번** 정하고 세션 내내 쓴다(StimulusPad: 세션 안에서 고정).
+            .onAppear {
+                if padHeight == nil { padHeight = Self.padHeight(forScreenHeight: proxy.size.height) }
+            }
         }
-        .padding(SaeTheme.Spacing.l)
-        .background(SaeTheme.Palette.background)
+        .background(SaeTheme.Night.ground.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .navigationTitle("test.title")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(SaeTheme.Night.ground, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// 화면 높이에서 패드 높이를 정한다 — 화면의 약 55%, 작은 화면에서도 원과 진행 점이 들어가는 280pt 이상.
+    ///
+    /// 이전에는 모든 기기에서 420pt 고정이라 iPhone SE에서는 화면을 거의 다 차지하고 큰 화면에서는 아래가 비었다.
+    static func padHeight(forScreenHeight height: CGFloat) -> CGFloat {
+        max(280, (height * 0.55).rounded())
     }
 
     /// 지금까지 켜진 자극 수. false start는 자극을 소비하지 않으므로 세지 않는다.
