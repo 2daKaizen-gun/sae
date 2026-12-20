@@ -7,19 +7,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "90 seconds a day to see your sharpness."
+            "value": "About 80 seconds a day to see your sharpness."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎日90秒で、あなたの冴えを可視化。"
+            "value": "毎日約80秒で、あなたの冴えを可視化。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "매일 90초로 당신의 각성도를 시각화."
+            "value": "매일 약 80초로 당신의 각성도를 시각화."
           }
         }
       }
@@ -456,7 +456,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "약 80초 테스트를 하면 오늘의 冴え度가 나옵니다. 지난 날은 추이에서 볼 수 있어요."
+            "value": "약 80초 테스트를 하면 오늘의 사에 점수가 나옵니다. 지난 날은 추이에서 볼 수 있어요."
           }
         }
       }
@@ -484,6 +484,52 @@
         }
       }
     },
+    "home.week_gap": {
+      "comment": "Home: under the seven-day dots. Hollow circles are days with no valid score; they are not drawn as zero.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hollow circles are days without a valid measurement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白抜きの丸は、有効な測定がなかった日です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빈 동그라미는 유효한 측정이 없던 날이에요."
+          }
+        }
+      }
+    },
+    "home.week_title": {
+      "comment": "Home: heading above the last seven days of scores.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 days"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近7日"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 7일"
+          }
+        }
+      }
+    },
     "hrv.explain": {
       "comment": "Shown before the app has asked for Health access: what will be read and why, before the system prompt appears.",
       "localizations": {
@@ -502,7 +548,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "건강 앱에서 심박 변이도를 읽어 여기에 보여 줍니다. 데이터는 기기 안에서만 다루며 冴え度는 바뀌지 않습니다."
+            "value": "건강 앱에서 심박 변이도를 읽어 여기에 보여 줍니다. 데이터는 기기 안에서만 다루며 사에 점수는 바뀌지 않습니다."
           }
         }
       }
@@ -743,19 +789,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When the box turns green, tap it as fast as you can."
+            "value": "When the circle lights up, tap as fast as you can."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "四角が緑になったら、できるだけ速くタップしてください。"
+            "value": "円が光ったら、できるだけ速くタップしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "네모가 초록색이 되면 최대한 빨리 탭하세요."
+            "value": "원이 켜지면 최대한 빨리 탭하세요."
           }
         }
       }
@@ -766,19 +812,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Don't tap before it turns green — tapping early counts as a false start."
+            "value": "Don't tap before it lights up — tapping early counts as a false start."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "緑になる前にタップしないでください。早いタップはフライングになります。"
+            "value": "光る前にタップしないでください。早いタップはフライングになります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초록색이 되기 전에는 탭하지 마세요. 먼저 누르면 false start로 기록돼요."
+            "value": "켜지기 전에는 탭하지 마세요. 먼저 누르면 false start로 기록돼요."
           }
         }
       }
@@ -939,7 +985,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "수면 연구에서 쓰는 PVT에 바탕을 둔, 약 80초짜리 반응시간 테스트예요. 반응시간으로 오늘의 각성도를 0~100의 冴え度로 보여 주고, 그 근거가 된 숫자도 함께 보여 드려요."
+            "value": "수면 연구에서 쓰는 PVT에 바탕을 둔, 약 80초짜리 반응시간 테스트예요. 반응시간으로 오늘의 각성도를 0~100의 사에 점수로 보여 주고, 그 근거가 된 숫자도 함께 보여 드려요."
           }
         }
       }
@@ -1009,6 +1055,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료"
+          }
+        }
+      }
+    },
+    "result.evidence_title": {
+      "comment": "Result: heading above the raw metrics the score was calculated from.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where the score comes from"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点数の根拠"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점수의 근거"
           }
         }
       }
@@ -1105,6 +1174,29 @@
         }
       }
     },
+    "result.reference_title": {
+      "comment": "Result: title of the folded section with HRV and hand tremor, which are not part of the score.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference: HRV and hand tremor (not in the score)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参考：HRV・手の震え（点数に含まない）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "참고: 심박 변이도 · 손떨림 (점수에 포함 안 됨)"
+          }
+        }
+      }
+    },
     "result.title": {
       "comment": "Title of the screen shown after a measurement session ends.",
       "localizations": {
@@ -1169,7 +1261,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度"
+            "value": "사에 점수"
           }
         }
       }
@@ -1313,7 +1405,7 @@
       }
     },
     "stimulus.tap": {
-      "comment": "Shown the moment the stimulus turns on; the user must tap as fast as possible.",
+      "comment": "Inside the circle the moment the stimulus turns on; the user must tap as fast as possible.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1336,47 +1428,47 @@
       }
     },
     "stimulus.wait": {
-      "comment": "Shown in the stimulus area while waiting out the inter-stimulus interval.",
+      "comment": "Under the stimulus circle during the whole test, the same while waiting and while lit.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wait for the stimulus"
+            "value": "Tap when the circle lights up"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "刺激を待つ"
+            "value": "円が光ったらタップ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자극을 기다리세요"
+            "value": "원이 켜지면 탭"
           }
         }
       }
     },
     "test.hint": {
-      "comment": "Reminder under the stimulus pad during the test.",
+      "comment": "Reminder at the bottom of the test screen.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap only when it turns green. Your times are shown at the end."
+            "value": "Don't tap before it lights up. Your times are shown at the end."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "緑になったときだけタップしてください。タイムは最後に表示されます。"
+            "value": "光る前にタップしないでください。タイムは最後に表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초록색이 됐을 때만 탭하세요. 기록은 끝난 뒤에 보여 드려요."
+            "value": "켜지기 전에는 탭하지 마세요. 기록은 끝난 뒤에 보여 드려요."
           }
         }
       }
@@ -2043,7 +2135,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度"
+            "value": "사에 점수"
           }
         }
       }
@@ -2066,7 +2158,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "최근 %lld일 동안의 冴え度"
+            "value": "최근 %lld일 동안의 사에 점수"
           }
         }
       }
@@ -2112,7 +2204,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ — 冴え度 %2$lld점"
+            "value": "%1$@ — 사에 점수 %2$lld점"
           }
         }
       }
@@ -2181,7 +2273,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 추이"
+            "value": "사에 점수 추이"
           }
         }
       }
@@ -2273,7 +2365,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번이에요. 이번 측정에선 반응이 조금 느린 편이었어요. 잠깐 눈을 감거나 물 한 잔 어때요?"
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이에요. 이번 측정에선 반응이 조금 느린 편이었어요. 잠깐 눈을 감거나 물 한 잔 어때요?"
           }
         }
       }
@@ -2296,7 +2388,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번. 반응이 조금 늦은 편이었어요. 가볍게 스트레칭하고 다시 시작해 볼까요?"
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번. 반응이 조금 늦은 편이었어요. 가볍게 스트레칭하고 다시 시작해 볼까요?"
           }
         }
       }
@@ -2319,7 +2411,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "첫 측정이에요. 冴え度 %1$lld점, 랩스 %2$lld번. 아직 비교할 기록이 없어서, 오늘 숫자가 앞으로의 출발점이 돼요. 내일도 비슷한 때 한 번 재 볼까요?"
+            "value": "첫 측정이에요. 사에 점수 %1$lld점, 랩스 %2$lld번. 아직 비교할 기록이 없어서, 오늘 숫자가 앞으로의 출발점이 돼요. 내일도 비슷한 때 한 번 재 볼까요?"
           }
         }
       }
@@ -2388,7 +2480,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번이에요. 이번엔 반응이 많이 느린 편이었어요. 스스로를 몰아붙이지 말고, 쉴 수 있다면 쉬어 가요."
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이에요. 이번엔 반응이 많이 느린 편이었어요. 스스로를 몰아붙이지 말고, 쉴 수 있다면 쉬어 가요."
           }
         }
       }
@@ -2411,7 +2503,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번. 반응이 많이 늦은 편이었어요. 오늘은 무리하지 않아도 괜찮아요."
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번. 반응이 많이 늦은 편이었어요. 오늘은 무리하지 않아도 괜찮아요."
           }
         }
       }
@@ -2457,7 +2549,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번이에요. 이번 측정은 반응이 아주 빠르고 고른 편이었어요. 집중이 필요한 일을 지금 해 보면 어때요?"
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이에요. 이번 측정은 반응이 아주 빠르고 고른 편이었어요. 집중이 필요한 일을 지금 해 보면 어때요?"
           }
         }
       }
@@ -2480,7 +2572,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번. 빠르고 고른 반응이었어요. 미뤄 둔 중요한 일을 해 보기 좋은 때일지도 몰라요."
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번. 빠르고 고른 반응이었어요. 미뤄 둔 중요한 일을 해 보기 좋은 때일지도 몰라요."
           }
         }
       }
@@ -2503,7 +2595,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번이에요. 이번엔 반응이 꽤 느린 편이었어요. 큰 집중이 필요한 일은 조금 미뤄도 괜찮아요."
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이에요. 이번엔 반응이 꽤 느린 편이었어요. 큰 집중이 필요한 일은 조금 미뤄도 괜찮아요."
           }
         }
       }
@@ -2526,7 +2618,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번. 반응이 꽤 늦은 편이었어요. 잠깐 쉬었다 가는 건 어때요?"
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번. 반응이 꽤 늦은 편이었어요. 잠깐 쉬었다 가는 건 어때요?"
           }
         }
       }
@@ -2549,7 +2641,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번이에요. 꽤 고른 반응이었어요. 평소 페이스대로 가요."
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이에요. 꽤 고른 반응이었어요. 평소 페이스대로 가요."
           }
         }
       }
@@ -2572,7 +2664,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "冴え度 %1$lld점, 랩스 %2$lld번. 안정적인 측정이었어요. 무리하지 않는 선에서 하던 일을 이어 가요."
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번. 안정적인 측정이었어요. 무리하지 않는 선에서 하던 일을 이어 가요."
           }
         }
       }

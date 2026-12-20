@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import SaeTiming
 
 /// 앱 내 이동 목적지.
 enum Route: Hashable {
@@ -26,6 +27,7 @@ struct ContentView: View {
     @State private var isShowingDemoResult = false
     #endif
     @Query(sort: \DailyScore.day, order: .reverse) private var scores: [DailyScore]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// 오늘 날짜의 점수.
     private var today: DailyScore? { Self.todaysScore(in: scores, now: Date()) }
@@ -41,14 +43,16 @@ struct ContentView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: SaeTheme.Spacing.l) {
-                    header
-                    todayCard
-                    actions
+                VStack(spacing: 0) {
+                    nightPanel
+                    weekSection
                 }
-                .padding(SaeTheme.Spacing.l)
             }
             .background(SaeTheme.Palette.background)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(SaeTheme.Night.ground, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .timingLab: TimingLabView()
@@ -98,53 +102,80 @@ struct ContentView: View {
         #endif
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
-            Text("app.title")
-                .font(.largeTitle.bold())
-            Text("app.tagline")
-                .foregroundStyle(SaeTheme.Palette.secondaryText)
-        }
-    }
-
-    @ViewBuilder
-    private var todayCard: some View {
-        if let today {
-            ScoreCard(score: today.score) {
-                MetricRow(title: "result.lapses", value: "\(today.lapseCount)")
-                MetricRow(
-                    title: "result.median",
-                    value: "\(today.medianRTms.formatted(.number.precision(.fractionLength(0)))) ms"
-                )
-                NoticeText(text: Text("home.today_note"))
+    /// 남색 면 — 로고·날짜, 오늘의 점수 원, 그 근거 한 줄, 측정 버튼. 이 화면의 주인공이다.
+    private var nightPanel: some View {
+        VStack(spacing: SaeTheme.Spacing.l) {
+            HStack(alignment: .firstTextBaseline) {
+                SaeLogo()
+                Spacer()
+                Text(Date(), format: .dateTime.month().day().weekday(.wide))
+                    .font(.subheadline)
+                    .foregroundStyle(SaeTheme.Night.secondaryText)
             }
-        } else {
-            SaeCard {
-                Text("home.not_measured")
-                    .font(SaeTheme.Typography.cardTitle)
-                NoticeText(text: Text("home.not_measured_note"))
-            }
-        }
-    }
 
-    private var actions: some View {
-        VStack(alignment: .leading, spacing: SaeTheme.Spacing.m) {
+            todayRing
+
             NavigationLink(value: Route.testIntro) {
                 Text("home.measure")
-                    .frame(maxWidth: .infinity)
-                    .foregroundStyle(SaeTheme.Palette.onBrand)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(NightPrimaryButtonStyle())
+        }
+        .padding(.horizontal, SaeTheme.Spacing.xl)
+        .padding(.bottom, SaeTheme.Spacing.xl)
+        // 위로 당겨 늘어난 자리까지 남색이 이어지도록, 면의 위쪽만 넉넉히 늘려 칠한다.
+        .background { SaeTheme.Night.ground.padding(.top, -1000) }
+    }
 
-            NavigationLink(value: Route.trend) {
-                Text("trend.link")
-                    .frame(maxWidth: .infinity)
-                    // 브랜드색 글자는 옅은 브랜드 틴트 바탕 위에서 3.88:1(AA 미달) — 글자는 기본 레이블색, 틴트는 바탕에 남긴다.
-                    .foregroundStyle(Color.primary)
+    /// 오늘의 점수 원. 오늘 유효한 측정이 없으면 빈 고리와 "아직"을 보인다 — 어제 점수를 오늘처럼 보이지 않는다(제2조).
+    @ViewBuilder
+    private var todayRing: some View {
+        if let today {
+            ScoreRing(progress: Double(today.score) / 100) {
+                ScoreRingLabel(score: today.score)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            VStack(spacing: SaeTheme.Spacing.xs) {
+                Text(String(
+                    format: String(localized: "score.evidence"), today.lapseCount, today.medianRTms
+                ))
+                .font(SaeTheme.Typography.metric)
+                .foregroundStyle(SaeTheme.Night.text)
+                Text("home.today_note")
+                    .font(SaeTheme.Typography.notice)
+                    .foregroundStyle(SaeTheme.Night.secondaryText)
+            }
+            .multilineTextAlignment(.center)
+        } else {
+            ScoreRing(progress: nil) {
+                Text("home.not_measured")
+                    .font(.headline)
+                    .foregroundStyle(SaeTheme.Night.text)
+                    .multilineTextAlignment(.center)
+            }
+            Text("home.not_measured_note")
+                .font(SaeTheme.Typography.notice)
+                .foregroundStyle(SaeTheme.Night.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// 본문 — 최근 7일, 추이·데이터로 가는 입구.
+    private var weekSection: some View {
+        VStack(alignment: .leading, spacing: SaeTheme.Spacing.m) {
+            // 접근성 글자 크기에서는 제목과 추이 링크를 세로로 — 가로로 두면 글자가 잘린다(MetricRow와 같은 규칙).
+            let stacked = typeSize.isAccessibilitySize
+            let layout = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: SaeTheme.Spacing.xs))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            layout {
+                weekTitle
+                if !stacked { Spacer() }
+                trendLink
+            }
+
+            WeekDots(scores: scores)
+
+            NoticeText(text: Text("home.week_gap"))
 
             // 이 기기에 저장된 기록 보기·지우기(제3조).
             NavigationLink(value: Route.data) {
@@ -152,17 +183,91 @@ struct ContentView: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .font(SaeTheme.Typography.notice)
+            .font(.footnote)
 
             #if DEBUG
-            NavigationLink(value: Route.timingLab) {
-                Text("home.lab_link")
-                    .frame(minHeight: 44) // 작은 글씨라도 누르는 영역은 44pt 이상(점검 "Hit area is too small")
-                    .contentShape(Rectangle())
+            if !Self.hidesLabLink {
+                NavigationLink(value: Route.timingLab) {
+                    Text("home.lab_link")
+                        .frame(minHeight: 44) // 작은 글씨라도 누르는 영역은 44pt 이상(점검 "Hit area is too small")
+                        .contentShape(Rectangle())
+                }
+                .font(.footnote)
             }
-            .font(SaeTheme.Typography.notice)
             #endif
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(SaeTheme.Spacing.xl)
+    }
+
+    private var weekTitle: some View {
+        Text("home.week_title")
+            .font(.headline)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var trendLink: some View {
+        NavigationLink(value: Route.trend) {
+            HStack(spacing: SaeTheme.Spacing.xs) {
+                Text("trend.link")
+                Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .font(.subheadline)
+    }
+
+    #if DEBUG
+    /// `-hideLab`: 스크린샷 촬영용 — 개발용 타이밍 랩 입구를 숨긴다.
+    private static var hidesLabLink: Bool { CommandLine.arguments.contains("-hideLab") }
+    #endif
+}
+
+/// 최근 7일의 점수를 점으로 — 높이가 점수(0~100), 빈 동그라미는 유효한 측정이 없던 날.
+///
+/// 빈 날을 0으로 그리지 않는다(제2조 1항, `ScoreTrend`). 점의 색은 점수와 상관없이 같고, 오늘만 진하게 그린다.
+/// VoiceOver에는 몇 날에 점수가 있는지 한 문장으로 읽힌다. 날짜별 숫자는 추이 화면에 있다.
+struct WeekDots: View {
+    let scores: [DailyScore]
+    private let windowDays = 7
+
+    @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 72
+
+    var body: some View {
+        let days = ScoreTrend.days(
+            from: scores, day: \.day, endingOn: Date(), windowDays: windowDays, calendar: .current
+        )
+        HStack(alignment: .bottom, spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                VStack(spacing: SaeTheme.Spacing.xs) {
+                    ZStack(alignment: .bottom) {
+                        Rectangle().fill(SaeTheme.Palette.hairline).frame(height: 1)
+                        if let entry = day.entry {
+                            Circle()
+                                .fill(index == days.count - 1 ? Color.primary : SaeTheme.Palette.secondaryText)
+                                .frame(width: 12, height: 12)
+                                .offset(y: -(plotHeight - 12) * CGFloat(entry.score) / 100)
+                        } else {
+                            Circle()
+                                .strokeBorder(SaeTheme.Palette.secondaryText, lineWidth: 1.5)
+                                .frame(width: 10, height: 10)
+                                .offset(y: -2)
+                        }
+                    }
+                    .frame(height: plotHeight, alignment: .bottom)
+                    Text(day.day, format: .dateTime.weekday(.narrow))
+                        .font(.caption)
+                        .foregroundStyle(SaeTheme.Palette.secondaryText)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(String(
+            format: String(localized: "trend.chart_summary"),
+            days.filter { $0.entry != nil }.count, windowDays
+        )))
     }
 }
 

@@ -15,8 +15,8 @@ struct TrendView: View {
 
     private let windowDays = ScoreTrend.defaultWindowDays
 
-    /// 차트 높이 — 축 글자가 커지면 그만큼 키운다(최대 400pt). 고정 240이면 큰 글자에서 그래프 영역이 줄어든다(#24).
-    @ScaledMetric(relativeTo: .caption) private var scaledChartHeight: CGFloat = 240
+    /// 차트 높이 — 축 글자가 커지면 그만큼 키운다(최대 440pt). 고정 높이면 큰 글자에서 그래프 영역이 줄어든다(#24).
+    @ScaledMetric(relativeTo: .caption) private var scaledChartHeight: CGFloat = 300
 
     /// 차트가 지금 가리키는 x값. 손을 떼면 `nil`로 돌아간다.
     @State private var rawSelection: Date?
@@ -31,12 +31,10 @@ struct TrendView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.l) {
                 if days.contains(where: { $0.entry != nil }) {
-                    SaeCard {
-                        chart(days)
-                        Divider()
-                        selectionDetail(days)
-                    }
+                    // 차트는 카드 없이 화면 폭 전체로 — 이 화면의 주인공이다.
+                    chart(days)
                     NoticeText(text: Text("trend.gap_note"))
+                    SaeCard { selectionDetail(days) }
                 } else {
                     SaeCard {
                         NoticeText(text: Text(String(format: String(localized: "trend.empty"), windowDays)))
@@ -138,7 +136,7 @@ struct TrendView: View {
         }
         .chartYScale(domain: 0...100)
         .chartXScale(domain: xDomain(days))
-        .frame(height: min(scaledChartHeight, 400))
+        .frame(height: min(scaledChartHeight, 440))
         // 차트를 이름 있는 접근성 컨테이너로 — VoiceOver가 차트 이름을 먼저 읽고, 안의 날짜별 점은 그대로 탐색된다.
         // (축 글자는 위 오버레이와 바깥 HStack의 `Text`라 각자 접근성 요소다, #28.)
         .accessibilityElement(children: .contain)
@@ -157,7 +155,7 @@ struct TrendView: View {
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
                 if let entry = day.entry {
                     Text(String(format: String(localized: "trend.day_score"), date, entry.score))
-                        .font(SaeTheme.Typography.cardTitle.monospacedDigit())
+                        .font(.title3.weight(.semibold).monospacedDigit())
                     Text(String(
                         format: String(localized: "score.evidence"), entry.lapseCount, entry.medianRTms
                     ))

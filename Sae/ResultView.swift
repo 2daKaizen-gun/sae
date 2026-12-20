@@ -8,7 +8,8 @@ import SaeTiming
 /// 이 화면이 뜰 때 `CADisplayLink`는 이미 멈춰 있다(`PVTSessionRunner.finishSession`). 그래서 화면 전환
 /// 애니메이션·레이아웃이 측정을 오염시킬 수 없다(제1조 1항).
 ///
-/// 보여주는 순서가 곧 설명 순서다: さえちゃん 한마디 → 점수 → 그 점수를 만든 원지표 → 빠진 신호 → 점수 밖의 참고 지표(HRV·손떨림).
+/// 보여주는 순서가 곧 설명 순서다: 점수 원(홈과 같은 모양) → さえちゃん 한마디 → 그 점수를 만든 원지표 → 빠진 신호 →
+/// 점수 밖의 참고 지표(HRV·손떨림, 접힌 섹션).
 /// 무효 세션이면 점수 자리에 **점수가 없다는 사실과 이유**를 둔다(제2조 — 가짜 숫자보다 빈칸).
 struct ResultView: View {
     let result: PVTSessionResult
@@ -23,21 +24,26 @@ struct ResultView: View {
     @State private var hrvOutcome: HealthKitHRV.Outcome?
     @State private var didHRVFail = false
 
+    /// 참고 지표(HRV·손떨림) 섹션을 펼쳤는가. 점수 밖이라 접어 두고, 제목에 점수 밖이라는 사실을 먼저 쓴다(제2조).
+    @State private var isReferenceExpanded = false
+
     var body: some View {
+        let sae = SaeScorer.score(from: result.summary, validity: result.validity)
         ScrollView {
-            VStack(spacing: SaeTheme.Spacing.l) {
+            VStack(alignment: .leading, spacing: SaeTheme.Spacing.xl) {
+                scorePanel(sae)
                 // さえちゃん이 먼저 말하고, 그 아래에 숫자 전부가 그대로 있다(제4조 — 톤과 숫자는 분리된 계층).
                 VoiceCard(result: result)
-                scoreSection
-                hrvSection
-                // 손떨림도 점수 밖 참고 지표 — 사용자가 시작하고, 측정이 끝난 뒤에만 기록한다(제1조).
-                TremorBlock()
+                if let sae { evidenceSection(sae) }
+                referenceSection
             }
             .padding(SaeTheme.Spacing.l)
         }
         .background(SaeTheme.Palette.background)
         .navigationTitle("result.title")
         .navigationBarTitleDisplayMode(.inline)
+        // 내비게이션 바는 시스템 그대로 둔다. 바를 남색으로 칠하면 라이트 모드에서 시트가 뜨는 동안 제목 대비가
+        // 자동 점검에 걸렸다 — 남색 면은 바 아래의 카드로 둔다.
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button { if let onDone { onDone() } else { dismiss() } } label: { Text("result.done") }
@@ -49,26 +55,77 @@ struct ResultView: View {
 
     // MARK: 점수
 
-    @ViewBuilder
-    private var scoreSection: some View {
-        if let sae = SaeScorer.score(from: result.summary, validity: result.validity) {
-            ScoreCard(score: sae.score) {
+    /// 남색 카드 — 홈과 같은 점수 원. 무효 세션이면 빈 고리와 **점수가 없다는 사실과 이유**(제2조 — 가짜 숫자보다 빈칸).
+    private func scorePanel(_ sae: SaeScore?) -> some View {
+        VStack(spacing: SaeTheme.Spacing.m) {
+            if let sae {
+                ScoreRing(progress: Double(sae.score) / 100, diameter: 176, lineWidth: 8) {
+                    ScoreRingLabel(score: sae.score, numberSize: 56)
+                }
+                Text(String(
+                    format: String(localized: "score.evidence"), sae.evidence.lapseCount, sae.evidence.medianRTms
+                ))
+                .font(SaeTheme.Typography.metric)
+                .foregroundStyle(SaeTheme.Night.text)
+            } else {
+                ScoreRing(progress: nil, diameter: 176, lineWidth: 8) {
+                    Text("score.unavailable")
+                        .font(.headline)
+                        .foregroundStyle(SaeTheme.Night.text)
+                }
+                Text(result.validity.localizedDescription)
+                    .font(.subheadline)
+                    .foregroundStyle(SaeTheme.Night.problem)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(SaeTheme.Spacing.xl)
+        .background(SaeTheme.Night.ground, in: RoundedRectangle(cornerRadius: SaeTheme.Radius.card))
+    }
+
+    /// 점수를 만든 원지표 — 숫자 전부를 그대로 공개한다(제2조 2항).
+    private func evidenceSection(_ sae: SaeScore) -> some View {
+        VStack(alignment: .leading, spacing: SaeTheme.Spacing.s) {
+            Text("result.evidence_title")
+                .font(SaeTheme.Typography.sectionTitle)
+                .foregroundStyle(SaeTheme.Palette.secondaryText)
+                .accessibilityAddTraits(.isHeader)
+            SaeCard {
                 MetricRow(title: "result.arousal", value: sae.arousal.score.formatted(.number.precision(.fractionLength(1))))
                 Divider()
                 MetricRow(title: "result.lapses", value: "\(sae.evidence.lapseCount)")
                 MetricRow(title: "result.median", value: milliseconds(sae.evidence.medianRTms))
                 MetricRow(title: "result.fastest", value: milliseconds(sae.evidence.fastest10PctMeanRTms))
                 MetricRow(title: "result.false_starts", value: "\(sae.evidence.falseStartCount)")
-                // 결측 신호를 숨기지 않는다 — MVP 점수는 PVT 단독이다(제2조 3항).
-                NoticeText(text: Text("score.missing_signals"))
             }
-        } else {
-            SaeCard {
-                Text("score.unavailable")
-                    .font(SaeTheme.Typography.cardTitle)
-                NoticeText(text: Text(result.validity.localizedDescription), isProblem: true)
-            }
+            // 결측 신호를 숨기지 않는다 — MVP 점수는 PVT 단독이다(제2조 3항).
+            NoticeText(text: Text("score.missing_signals"))
         }
+    }
+
+    /// 점수 밖의 참고 지표 — HRV와 손떨림. 접혀 있고, 펼치면 지금까지와 같은 블록이 나온다.
+    private var referenceSection: some View {
+        DisclosureGroup(isExpanded: $isReferenceExpanded) {
+            VStack(spacing: SaeTheme.Spacing.l) {
+                hrvSection
+                // 손떨림도 점수 밖 참고 지표 — 사용자가 시작하고, 측정이 끝난 뒤에만 기록한다(제1조).
+                TremorBlock()
+            }
+            .padding(.top, SaeTheme.Spacing.m)
+        } label: {
+            Text("result.reference_title")
+                .font(.subheadline)
+                .foregroundStyle(Color.primary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(SaeTheme.Spacing.l)
+        .background(SaeTheme.Palette.surface, in: RoundedRectangle(cornerRadius: SaeTheme.Radius.card))
+        .overlay(
+            RoundedRectangle(cornerRadius: SaeTheme.Radius.card).strokeBorder(SaeTheme.Palette.hairline, lineWidth: 1)
+        )
     }
 
     private func milliseconds(_ value: Double) -> String {

@@ -2,9 +2,9 @@
 
 [![Tests](https://github.com/2daKaizen-gun/sae/actions/workflows/tests.yml/badge.svg)](https://github.com/2daKaizen-gun/sae/actions/workflows/tests.yml)
 
-An iOS app that measures how alert you are with a 90-second reaction-time test, and records it as a daily score from 0 to 100. No wearable needed.
+An iOS app that measures how alert you are with a reaction-time test of about 80 seconds, and records it as a daily score from 0 to 100. No wearable needed.
 
-90秒の反応時間テストで、その日の頭の冴えを 0–100 で記録する iOS アプリです。ウェアラブル端末は使いません。
+約80秒の反応時間テストで、その日の頭の冴えを 0–100 で記録する iOS アプリです。ウェアラブル端末は使いません。
 名前は「頭が冴える」から取りました。日本語・英語・韓国語に対応しています。
 
 ## Why
@@ -28,7 +28,7 @@ Most reaction-time apps are games, and most sleep apps record you while you slee
 | <img src="docs/screenshots/en-1-onboarding.png" width="130" alt="Onboarding (EN)"> | <img src="docs/screenshots/en-2-home.png" width="130" alt="Home (EN)"> | <img src="docs/screenshots/en-3-instructions.png" width="130" alt="Instructions (EN)"> | <img src="docs/screenshots/en-4-test.png" width="130" alt="Test (EN)"> | <img src="docs/screenshots/en-5-result.png" width="130" alt="Result (EN)"> | <img src="docs/screenshots/en-6-trend.png" width="130" alt="Trend (EN)"> |
 | <img src="docs/screenshots/ja-1-onboarding.png" width="130" alt="Onboarding (JA)"> | <img src="docs/screenshots/ja-2-home.png" width="130" alt="Home (JA)"> | <img src="docs/screenshots/ja-3-instructions.png" width="130" alt="Instructions (JA)"> | <img src="docs/screenshots/ja-4-test.png" width="130" alt="Test (JA)"> | <img src="docs/screenshots/ja-5-result.png" width="130" alt="Result (JA)"> | <img src="docs/screenshots/ja-6-trend.png" width="130" alt="Trend (JA)"> |
 
-<sub>iOS 26.4 simulator (iPhone 17 Pro), DEBUG build with demo data. The scores are calculated by the real scorer from synthetic trials.</sub>
+<sub>iOS 26.4 simulator (iPhone 17 Pro), light appearance, DEBUG build with demo data and <code>-hideLab</code>. The scores are calculated by the real scorer from synthetic trials. The test screenshot is the moment the stimulus is lit.</sub>
 
 ## How it works
 
@@ -38,19 +38,21 @@ Most reaction-time apps are games, and most sleep apps record you while you slee
 - **Trend**: last 14 days with Swift Charts. Days without a valid score are left blank rather than drawn as zero. VoiceOver users get an audio graph.
 - **Character**: Saechaan comments on the result, but only describes the measurement ("your responses were a little slow this time"), never the person. This part is a separate target that only reads the score.
 - **Languages**: Japanese, English and Korean via String Catalog. A test fails if a string is missing in any language.
+- **Design**: one shape throughout. The score is a ring, the stimulus is a ring that fills with cyan, and the icon is a ring with a dot. The test screen is the same navy in light and dark mode, so the stimulus contrast (9.9:1) doesn't depend on a setting. Scores have no colour bands; the numbers behind them are always shown.
 - **Accessibility**: every screen runs Apple's accessibility audit in CI, at default and largest text size.
 
 The project rules (measurement accuracy first, etc.) are in [`CONSTITUTION.md`](docs/CONSTITUTION.md).
 
 ## Status
 
-In development. The PVT score, HRV and tremor are implemented. Next is device testing and a demo video ([#5](https://github.com/2daKaizen-gun/sae/issues/5)).
+Feature-complete. The PVT score, HRV and tremor are implemented, and the screens have their final design. The whole flow is tested on the iOS simulator in CI. The one remaining step is a run on a physical iPhone ([#5](https://github.com/2daKaizen-gun/sae/issues/5)).
 
 Not done yet:
 
+- **Not run on a real iPhone.** Everything above is verified on the simulator only. The simulator has no real touch digitizer, display panel or motion sensor, so device timing, 120 Hz ProMotion and tremor on hardware are untested.
 - Display/touch latency is not calibrated (the offset is 0). Measuring it needs a photodiode. ([`timing-engine.md`](docs/timing-engine.md) §8-3)
-- Only tested on the simulator so far, not on a real iPhone. The simulator has no motion sensor, so tremor is untested on hardware.
 - HRV and tremor are not in the score because I haven't found reliable reference values for them yet.
+- Not on the App Store.
 
 ## Building and running
 
@@ -101,6 +103,7 @@ Set under *Edit Scheme → Run → Arguments*. They exist only in DEBUG builds; 
 | `-resultDemo` | A result screen for a synthetic session — add `-demoLapses N` (0–12), `-demoInvalid` or `-demoNoHistory` (first-measurement line) |
 | `-trendDemo` | The trend with 10 demo days — add `-trendSelect N` to preselect N days ago |
 | `-resetOnboarding` | Shows the first-run onboarding again |
+| `-hideLab` | Hides the timing-lab link on home (for screenshots) |
 
 ## Documentation
 
