@@ -1,122 +1,177 @@
 # 冴え (Sae)
 
+**[한국어](#ko)** · **[日本語](#ja)** · **[English](#en)**
+
 [![Tests](https://github.com/2daKaizen-gun/sae/actions/workflows/tests.yml/badge.svg)](https://github.com/2daKaizen-gun/sae/actions/workflows/tests.yml)
 
-An iOS app that measures how alert you are with a reaction-time test of about 80 seconds, and records it as a daily score from 0 to 100. No wearable needed.
+<a id="ko"></a>
 
-約80秒の反応時間テストで、その日の頭の冴えを 0–100 で記録する iOS アプリです。ウェアラブル端末は使いません。
-名前は「頭が冴える」から取りました。日本語・英語・韓国語に対応しています。
+## 소개
 
-## Why
+약 80초 반응시간 테스트로 그날의 각성도를 재서 0–100의 하루 점수로 기록하는 iOS 앱입니다. 웨어러블 기기는 쓰지 않습니다.
+이름은 일본어 「頭が冴える」(머리가 맑다)에서 따왔고, 한국어·일본어·영어를 지원합니다.
 
-"Sleep debt" (睡眠負債) is a common phrase in Japan, but it's hard to judge your own sleepiness.
-The Psychomotor Vigilance Task (PVT) is a standard test in sleep research: reaction times get slower in a measurable way when you haven't slept enough.
-Most reaction-time apps are games, and most sleep apps record you while you sleep. I wanted something that checks how alert you are during the day.
+일본에서는 「睡眠負債」(수면 빚)라는 말을 흔히 쓰지만, 내가 얼마나 졸린지는 스스로 판단하기 어렵습니다.
+정신운동 각성 과제(PVT)는 수면 연구에서 쓰는 표준 테스트로, 잠이 부족하면 반응시간이 측정할 수 있을 만큼 느려집니다.
+반응시간 앱은 대부분 게임이고 수면 앱은 대부분 자는 동안 기록하는 앱이라, 낮에 지금 얼마나 깨어 있는지 확인하는 앱을 만들고 싶었습니다.
 
-## What it measures
+## 측정하는 것
 
-| Signal | Method | iOS | In the score? |
-|--------|--------|-----|---------------|
-| Alertness | PVT reaction-time test (12 trials) | `CADisplayLink`, `UITouch.timestamp` | Yes |
-| HRV | SDNN from HealthKit | HealthKit | No, reference only |
-| Hand tremor | 5–12 Hz band during a 10 s hold | CoreMotion | No, reference only |
+| 신호 | 방법 | iOS | 점수에 포함? |
+|------|------|-----|-------------|
+| 각성도 | PVT 반응시간 테스트(12회) | `CADisplayLink`, `UITouch.timestamp` | 예 |
+| 심박 변이도(HRV) | HealthKit의 SDNN | HealthKit | 아니요, 참고용 |
+| 손떨림 | 10초 동안 들고 있을 때의 5–12 Hz 대역 | CoreMotion | 아니요, 참고용 |
 
-## Screenshots
+## 스크린샷
 
-| Onboarding | Home | Instructions | Test | Result | Trend |
+| 온보딩 | 홈 | 안내 | 테스트 | 결과 | 추이 |
 |---|---|---|---|---|---|
 | <img src="docs/screenshots/en-1-onboarding.png" width="130" alt="Onboarding (EN)"> | <img src="docs/screenshots/en-2-home.png" width="130" alt="Home (EN)"> | <img src="docs/screenshots/en-3-instructions.png" width="130" alt="Instructions (EN)"> | <img src="docs/screenshots/en-4-test.png" width="130" alt="Test (EN)"> | <img src="docs/screenshots/en-5-result.png" width="130" alt="Result (EN)"> | <img src="docs/screenshots/en-6-trend.png" width="130" alt="Trend (EN)"> |
 | <img src="docs/screenshots/ja-1-onboarding.png" width="130" alt="Onboarding (JA)"> | <img src="docs/screenshots/ja-2-home.png" width="130" alt="Home (JA)"> | <img src="docs/screenshots/ja-3-instructions.png" width="130" alt="Instructions (JA)"> | <img src="docs/screenshots/ja-4-test.png" width="130" alt="Test (JA)"> | <img src="docs/screenshots/ja-5-result.png" width="130" alt="Result (JA)"> | <img src="docs/screenshots/ja-6-trend.png" width="130" alt="Trend (JA)"> |
 
-<sub>iOS 26.4 simulator (iPhone 17 Pro), light appearance, DEBUG build with demo data and <code>-hideLab</code>. The scores are calculated by the real scorer from synthetic trials. The test screenshot is the moment the stimulus is lit.</sub>
+<sub>iOS 26.4 시뮬레이터(iPhone 17 Pro), 라이트 모드, 데모 데이터와 <code>-hideLab</code>을 쓴 DEBUG 빌드. 점수는 합성 시행을 실제 채점기로 계산한 값입니다. 테스트 화면은 자극이 켜진 순간입니다.</sub>
 
-## How it works
+## 동작 방식
 
-- **Reaction timing**: the stimulus time comes from the `CADisplayLink` frame timestamp and the tap time from `UITouch.timestamp`, so drawing and event delays don't get added to the reaction time. Both are checked against the same clock at runtime. → [`timing-engine.md`](docs/timing-engine.md)
-- **Score (0–100)**: calculated only from PVT results, and every part can be traced back to the raw numbers. A session that isn't valid gets no score instead of a low one. → [`score-algorithm.md`](docs/score-algorithm.md)
-- **Data**: everything stays on the device (SwiftData). Raw trials are saved too, so past scores can be recalculated. There is a screen that deletes all of it.
-- **Trend**: last 14 days with Swift Charts. Days without a valid score are left blank rather than drawn as zero. VoiceOver users get an audio graph.
-- **Character**: Saechaan comments on the result, but only describes the measurement ("your responses were a little slow this time"), never the person. This part is a separate target that only reads the score.
-- **Languages**: Japanese, English and Korean via String Catalog. A test fails if a string is missing in any language.
-- **Design**: one shape throughout. The score is a ring, the stimulus is a ring that fills with cyan, and the icon is a ring with a dot. The test screen is the same navy in light and dark mode, so the stimulus contrast (9.9:1) doesn't depend on a setting. Scores have no colour bands; the numbers behind them are always shown.
-- **Accessibility**: every screen runs Apple's accessibility audit in CI, at default and largest text size.
+- **반응시간 측정**: 자극 시각은 `CADisplayLink`의 프레임 타임스탬프에서, 탭 시각은 `UITouch.timestamp`에서 가져옵니다. 그래서 그리기와 이벤트 처리의 지연이 반응시간에 더해지지 않습니다. 두 값이 같은 시계를 쓰는지 실행 중에 확인합니다. → [`timing-engine.md`](docs/timing-engine.md)
+- **점수(0–100)**: PVT 결과로만 계산하고, 점수의 모든 부분을 원래 숫자까지 거슬러 올라가 확인할 수 있습니다. 유효하지 않은 세션은 낮은 점수가 아니라 점수 없음이 됩니다. → [`score-algorithm.md`](docs/score-algorithm.md)
+- **데이터**: 모두 기기 안(SwiftData)에만 저장합니다. 원래 시행도 저장해서 지난 점수를 다시 계산할 수 있고, 전부 지우는 화면이 있습니다.
+- **추이**: Swift Charts로 최근 14일을 보여 줍니다. 유효한 점수가 없는 날은 0으로 그리지 않고 비워 둡니다. VoiceOver 사용자는 오디오 그래프로 들을 수 있습니다.
+- **캐릭터**: 사에짱이 결과에 한마디 하지만, 사람이 아니라 측정만 묘사합니다("이번 측정에선 반응이 조금 느린 편이었어요"). 이 부분은 점수를 읽기만 하는 별도 타깃입니다.
+- **언어**: String Catalog로 한국어·일본어·영어를 지원합니다. 어느 언어든 문자열이 빠지면 테스트가 실패합니다.
+- **디자인**: 화면 전체가 하나의 모양을 씁니다. 점수는 고리, 자극은 시안색으로 차는 고리, 아이콘은 점이 있는 고리입니다. 테스트 화면은 라이트·다크 모드와 상관없이 같은 남색이라 자극 대비(9.9:1)가 설정에 따라 달라지지 않습니다. 점수에 색 구간을 두지 않고, 점수의 근거가 된 숫자를 항상 보여 줍니다.
+- **접근성**: 모든 화면이 CI에서 애플의 접근성 점검을 라이트·다크 모드와 가장 큰 글자 크기에서 통과합니다.
 
-The project rules (measurement accuracy first, etc.) are in [`CONSTITUTION.md`](docs/CONSTITUTION.md).
+프로젝트 규칙(측정 정확도 우선 등)은 [`CONSTITUTION.md`](docs/CONSTITUTION.md)에 있습니다.
 
-## Status
+## 상태
 
-Feature-complete. The PVT score, HRV and tremor are implemented, and the screens have their final design. The whole flow is tested on the iOS simulator in CI. The one remaining step is a run on a physical iPhone ([#5](https://github.com/2daKaizen-gun/sae/issues/5)).
+완성했고, 더 넣을 기능은 없습니다. PVT 점수·심박 변이도·손떨림을 구현했고, 모든 화면이 최종 디자인이며, 전체 흐름을 CI의 iOS 시뮬레이터에서 테스트합니다.
 
-Not done yet:
+하지 않은 것:
 
-- **Not run on a real iPhone.** Everything above is verified on the simulator only. The simulator has no real touch digitizer, display panel or motion sensor, so device timing, 120 Hz ProMotion and tremor on hardware are untested.
-- Display/touch latency is not calibrated (the offset is 0). Measuring it needs a photodiode. ([`timing-engine.md`](docs/timing-engine.md) §8-3)
-- HRV and tremor are not in the score because I haven't found reliable reference values for them yet.
-- Not on the App Store.
+- **실제 iPhone에서 검증하지 않았습니다.** iPhone이 없어서 위의 내용은 모두 시뮬레이터에서만 확인했습니다. 시뮬레이터에는 터치 센서, 디스플레이 패널, 모션 센서가 없어서 실기기의 타이밍, 120 Hz ProMotion, 하드웨어 손떨림은 테스트하지 못했습니다. 시뮬레이터로 확인할 수 있는 것(시계 계약, 타이밍 랩, 실제로 탭하는 세션 전체)은 [#5](https://github.com/2daKaizen-gun/sae/issues/5)에 기록했고, 이 이슈는 열어 둡니다.
+- 화면·터치 지연을 보정하지 않았습니다(보정값 0). 재려면 포토다이오드가 필요합니다. ([`timing-engine.md`](docs/timing-engine.md) §8-3)
+- 심박 변이도와 손떨림은 믿을 만한 기준값을 아직 찾지 못해 점수에 넣지 않았습니다.
+- App Store에 올리지 않았습니다.
 
-## Building and running
+### 배운 점
 
-**Requirements:** Xcode 26 (developed with 26.4) and an iPhone simulator or iPhone with iOS 17+. The app is iPhone-only and portrait-only. No package manager steps — the only packages are local.
+- **반응시간은 두 타임스탬프만큼만 정확합니다.** 자극 시각을 화면 프레임에서, 탭 시각을 터치 이벤트에서 가져오고, 둘이 같은 시계인지 실행 중에 확인한 것이 점수 계산의 어떤 세부보다 중요했습니다.
+- **점수 없음이 낮은 점수보다 정직합니다.** false start가 많거나 응답이 너무 적은 세션은 각성도에 대해 아무것도 말해 주지 않으므로, 나쁜 점수 대신 점수를 내지 않습니다.
+- **디자인 결정이 측정 결정이 될 수 있습니다.** 예전 초록 자극은 대기 패드와 대비가 1.74:1이었습니다. 9.9:1로 올리면 테스트 조건도 바뀌므로, 테스트 화면을 모든 모드에서 같은 남색으로 고정하고 그 변경을 타이밍 문서에 적었습니다.
+- **자동 접근성 점검은 실제 버그를 찾습니다.** 대비가 부족한 남색 제목 바, 홈 인디케이터에 반쯤 가려진 시작 버튼, 한쪽 모드에서만 생기는 문제를 잡았습니다. 그래서 점검을 라이트와 다크 양쪽에서 돌립니다.
+- **검증하지 않은 것을 적습니다.** 시뮬레이터는 로직을 증명할 뿐 하드웨어는 증명하지 못하고, 이 README에 그렇게 적었습니다.
+
+## 빌드와 실행
+
+**필요한 것:** Xcode 26(26.4로 개발)과 iOS 17 이상의 iPhone 시뮬레이터 또는 iPhone. 앱은 iPhone 전용, 세로 전용입니다. 패키지는 모두 로컬이라 패키지 관리자 설정이 필요 없습니다.
 
 ```sh
 git clone https://github.com/2daKaizen-gun/sae.git
 cd sae
-open Sae.xcodeproj          # then Run the "Sae" scheme on an iPhone simulator
+open Sae.xcodeproj          # iPhone 시뮬레이터에서 "Sae" 스킴을 실행
 ```
 
-**Tests** — two suites, both Swift Testing, both run by [CI](.github/workflows/tests.yml) on every pull request:
+**테스트** — 세 묶음이 있고, 모두 [CI](.github/workflows/tests.yml)가 풀 리퀘스트마다 돌립니다.
 
 ```sh
-cd SaeTiming && swift test  # core + character layer, 96 cases, no simulator needed
+cd SaeTiming && swift test  # 측정 코어 + 캐릭터 계층, 96개, 시뮬레이터 필요 없음
 
 xcodebuild test -project Sae.xcodeproj -scheme Sae \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # app layer (20) + UI tests (16)
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # 앱 계층(26) + UI 테스트(23)
 ```
 
-| Suite | Runs | What it proves |
-|-------|------|----------------|
-| `SaeTiming/Tests` (`SaeTimingTests`, `SaeVoiceTests`) | `swift test` · **CI on every PR and push to `main`** | Reaction-time math and classification, ISI scheduling, the stimulus schedule, the clock contract, session validity, every score anchor and the published worked example, the trend series, HRV selection, tremor analysis on synthetic signals, and Saechaan's line selection |
-| `SaeTests` | `xcodebuild test` (iOS simulator) · **CI on every PR and push to `main`** (newest Xcode 26 on the runner) | What reaches the on-device store: a valid session stores its raw trials and the day's score, an invalid one stores no score, one score per day (the last valid session wins, a later invalid one erases nothing), when a measurement counts as the first, that deleting all records leaves nothing behind, the trend's audio-graph data, and that every string ships in all three languages with the same format specifiers |
-| `SaeUITests` | same command (XCUITest) · **CI** | **A valid session end to end** — instructions → a real test (the UI test taps when the stimulus shows) → scored result → today's score on home; the first-run flow; deleting data (cancel keeps everything, confirm removes it); and Apple's accessibility audit on every user screen, at the default and the largest text size. One narrow exception, explained in code: the system-sized 'Done' bar button. |
+| 묶음 | 실행 | 증명하는 것 |
+|------|------|------------|
+| `SaeTiming/Tests` (`SaeTimingTests`, `SaeVoiceTests`) | `swift test` · **PR과 `main` 푸시마다 CI** | 반응시간 계산과 분류, ISI 일정, 자극 일정, 시계 계약, 세션 유효성, 점수의 모든 기준점과 문서에 실은 계산 예시, 추이 데이터, 심박 변이도 선택, 합성 신호로 한 손떨림 분석, 사에짱의 대사 선택 |
+| `SaeTests` | `xcodebuild test`(iOS 시뮬레이터) · **PR과 `main` 푸시마다 CI**(러너의 최신 Xcode 26) | 기기 저장소에 들어가는 것: 유효한 세션은 원래 시행과 그날 점수를 저장하고 무효 세션은 점수를 저장하지 않음, 하루 점수 하나(그날 마지막 유효 세션, 나중의 무효 세션은 아무것도 지우지 않음), 첫 측정의 판정, 전체 삭제 뒤 아무것도 남지 않음, 추이의 오디오 그래프 데이터, 자극 패드 높이 규칙, 모든 문자열이 세 언어로 같은 서식 지정자와 함께 있음 |
+| `SaeUITests` | 같은 명령(XCUITest) · **CI** | **유효한 세션 전체** — 안내 → 실제 테스트(UI 테스트가 자극이 보일 때 탭) → 점수가 나온 결과 → 홈의 오늘 점수. 첫 실행 흐름, 데이터 삭제(취소하면 그대로, 확인하면 삭제), 테스트 화면을 포함한 모든 사용자 화면의 애플 접근성 점검(라이트·다크, 가장 큰 글자 크기). 예외는 하나로, 코드에 이유를 적었습니다: 시스템이 크기를 정하는 '완료' 바 버튼. |
 
-If `xcode-select` points at the Command Line Tools instead of Xcode, prefix the command with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+`xcode-select`가 Xcode가 아니라 Command Line Tools를 가리키면 명령 앞에 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`를 붙이세요.
 
-### Project layout
+### 프로젝트 구조
 
-| Path | What lives there |
-|------|------------------|
-| `SaeTiming/Sources/SaeTiming` | **Measurement core** — reaction-time math, trial classification, ISI scheduling, stimulus schedule, clock contract, session summary and validity, the Sae-do score, trend series, HRV sample selection, tremor analysis. No UIKit/SwiftUI. |
-| `SaeTiming/Sources/SaeVoice` | **Character layer** — picks Saechaan's line. Reads `SaeTiming`; `SaeTiming` never imports it. |
-| `Sae/` | The iOS app: runtime timing (`PVTSessionRunner`, `TouchCatcher`, `StimulusPad`), SwiftData models, HealthKit read, screens, `DesignSystem/`, String Catalogs, privacy manifest. |
-| `docs/` | Design docs: concept, timing engine, score algorithm, character voice, data model. |
-| `tools/` | `make-app-icon.swift` — regenerates the app icon. |
+| 경로 | 내용 |
+|------|------|
+| `SaeTiming/Sources/SaeTiming` | **측정 코어** — 반응시간 계산, 시행 분류, ISI 일정, 자극 일정, 시계 계약, 세션 요약과 유효성, 사에 점수, 추이 데이터, 심박 변이도 표본 선택, 손떨림 분석. UIKit/SwiftUI를 쓰지 않습니다. |
+| `SaeTiming/Sources/SaeVoice` | **캐릭터 계층** — 사에짱의 대사를 고릅니다. `SaeTiming`을 읽기만 하고, `SaeTiming`은 이 계층을 모릅니다. |
+| `Sae/` | iOS 앱: 실행 중 타이밍(`PVTSessionRunner`, `TouchCatcher`, `StimulusPad`), SwiftData 모델, HealthKit 읽기, 화면, `DesignSystem/`, String Catalog, 개인정보 매니페스트. |
+| `docs/` | 설계 문서(한국어): 콘셉트, 타이밍 엔진, 점수 알고리즘, 캐릭터 말투, 데이터 모델. |
+| `tools/` | `make-app-icon.swift` — 앱 아이콘을 다시 만듭니다. |
 
-### DEBUG launch arguments
+### DEBUG 실행 인자
 
-Set under *Edit Scheme → Run → Arguments*. They exist only in DEBUG builds; the demo ones use an in-memory store and never touch the on-device data.
+*Edit Scheme → Run → Arguments*에서 설정합니다. DEBUG 빌드에만 있고, 데모용 인자는 메모리 저장소를 써서 기기의 데이터를 건드리지 않습니다.
 
-| Argument | Opens |
-|----------|-------|
-| `-autolab` | The timing lab (instrument panel: refresh rate, clock-contract deltas, raw trials) |
-| `-autointro` / `-autotest` | The test instructions / the test screen |
-| `-homeDemo` | Home with demo history (today has a score) |
-| `-resultDemo` | A result screen for a synthetic session — add `-demoLapses N` (0–12), `-demoInvalid` or `-demoNoHistory` (first-measurement line) |
-| `-trendDemo` | The trend with 10 demo days — add `-trendSelect N` to preselect N days ago |
-| `-resetOnboarding` | Shows the first-run onboarding again |
-| `-hideLab` | Hides the timing-lab link on home (for screenshots) |
+| 인자 | 여는 화면 |
+|------|----------|
+| `-autolab` | 타이밍 랩(주사율, 시계 계약 차이, 원래 시행을 보는 계기판) |
+| `-autointro` / `-autotest` | 테스트 안내 / 테스트 화면 |
+| `-homeDemo` | 데모 기록이 있는 홈(오늘 점수 있음) |
+| `-resultDemo` | 합성 세션의 결과 화면 — `-demoLapses N`(0–12), `-demoInvalid`, `-demoNoHistory`(첫 측정 대사)를 함께 쓸 수 있음 |
+| `-trendDemo` | 데모 10일의 추이 — `-trendSelect N`으로 N일 전을 미리 선택 |
+| `-resetOnboarding` | 첫 실행 온보딩을 다시 보여 줌 |
+| `-hideLab` | 홈의 타이밍 랩 링크를 숨김(스크린샷용) |
 
-## Documentation
+## 문서
 
-| Doc | What |
-|-----|------|
-| [`CONCEPT.md`](docs/CONCEPT.md) | Concept and MVP plan |
-| [`CONSTITUTION.md`](docs/CONSTITUTION.md) | Project rules |
-| [`data-model.md`](docs/data-model.md) | SwiftData schema (ERD) |
-| [`tech-stack.md`](docs/tech-stack.md) | Libraries and why |
-| [`timing-engine.md`](docs/timing-engine.md) | Timing and calibration |
-| [`score-algorithm.md`](docs/score-algorithm.md) | How the score is calculated |
-| [`character-voice.md`](docs/character-voice.md) | Saechaan and the three-language copy |
+| 문서 | 내용 |
+|------|------|
+| [`CONCEPT.md`](docs/CONCEPT.md) | 콘셉트와 MVP 계획 |
+| [`CONSTITUTION.md`](docs/CONSTITUTION.md) | 프로젝트 규칙 |
+| [`data-model.md`](docs/data-model.md) | SwiftData 스키마(ERD) |
+| [`tech-stack.md`](docs/tech-stack.md) | 라이브러리와 고른 이유 |
+| [`timing-engine.md`](docs/timing-engine.md) | 타이밍과 보정 |
+| [`score-algorithm.md`](docs/score-algorithm.md) | 점수 계산 방법 |
+| [`character-voice.md`](docs/character-voice.md) | 사에짱과 세 언어 문구 |
 
-## License
+---
+
+<a id="ja"></a>
+
+## 日本語
+
+約80秒の反応時間テストで、その日の頭の冴えを 0–100 で記録する iOS アプリです。ウェアラブル端末は使いません。
+名前は「頭が冴える」から取りました。日本語・英語・韓国語に対応しています。
+「睡眠負債」という言葉はよく聞きますが、自分の眠気は自分では判断しにくいものです。睡眠研究で使われる PVT（精神運動覚醒課題）では、睡眠が足りないと反応時間がはっきり遅くなります。
+
+**しくみ**：刺激の時刻は `CADisplayLink` のフレーム時刻、タップの時刻は `UITouch.timestamp` から取り、描画やイベント処理の遅れが反応時間に入らないようにしています。二つが同じ時計かどうかは実行中に確かめます。
+スコアは PVT の結果だけから計算し、すべて元の数字までたどれます。有効でない測定には低いスコアではなく「スコアなし」を出します。
+心拍変動（HealthKit）と手のふるえ（CoreMotion）は参考として表示するだけで、スコアには入れていません。データは端末の中だけに保存します。
+
+**技術**：SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
+テスト：コア 96 / アプリ 26 / UI 23（アクセシビリティ監査をライト・ダーク・最大文字サイズで実行）。プルリクエストごとに CI で実行します。
+
+**状態**：完成しています。実機の iPhone を持っていないため、実機での検証はしていません（シミュレータのみ）。表示・タッチの遅延補正もしていません。
+設計ドキュメントは韓国語です：[`docs/`](docs/)
+
+---
+
+<a id="en"></a>
+
+## English
+
+An iOS app that measures how alert you are with a reaction-time test of about 80 seconds, and records it as a daily score from 0 to 100. No wearable needed.
+"Sleep debt" (睡眠負債) is a common phrase in Japan, but it's hard to judge your own sleepiness. The Psychomotor Vigilance Task (PVT) is a standard test in sleep research: reaction times get slower in a measurable way when you haven't slept enough.
+
+**How it works**: the stimulus time comes from the `CADisplayLink` frame timestamp and the tap time from `UITouch.timestamp`, so drawing and event delays don't get added to the reaction time. Both are checked against the same clock at runtime.
+The score comes from the PVT results only, and every part of it can be traced back to the raw numbers. A session that isn't valid gets no score instead of a low one.
+HRV (HealthKit) and hand tremor (CoreMotion) are shown for reference only and are not in the score. Everything stays on the device.
+
+**Stack**: SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
+Tests: core 96 / app 26 / UI 23 (the accessibility audit runs in light, dark and at the largest text size), run in CI on every pull request.
+
+**Status**: finished. I don't have an iPhone, so it is not verified on a real device (simulator only), and display/touch latency is not calibrated.
+The design docs are in Korean: [`docs/`](docs/)
+
+---
+
+## 라이선스
 
 [MIT](LICENSE)
+
+## 개발자
+
+권이건 (Kwon Leegun) · [@2daKaizen-gun](https://github.com/2daKaizen-gun)
