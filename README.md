@@ -56,7 +56,7 @@ Not done yet:
 
 ## Building and running
 
-**Requirements:** Xcode 26 (developed with 26.4) and an iOS 17+ simulator or device. No package manager steps — the only packages are local.
+**Requirements:** Xcode 26 (developed with 26.4) and an iPhone simulator or iPhone with iOS 17+. The app is iPhone-only and portrait-only. No package manager steps — the only packages are local.
 
 ```sh
 git clone https://github.com/2daKaizen-gun/sae.git
