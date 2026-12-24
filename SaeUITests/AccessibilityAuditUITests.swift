@@ -8,6 +8,21 @@ import XCTest
 final class AccessibilityAuditUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
+        // 시뮬레이터에 남은 설정과 상관없이 라이트에서 시작한다. 다크 점검은 아래에서 따로 켠다.
+        Self.setAppearance(.light)
+    }
+
+    override func tearDown() {
+        Self.setAppearance(.light)
+        super.tearDown()
+    }
+
+    /// 기기 외관을 바꾸고, 실제로 바뀌었으면 전환이 끝날 때까지 잠깐 기다린다. 전환 중에 앱을 띄우면 두 외관이 섞인
+    /// 화면이 점검돼 대비 실패가 나온 적이 있다(다크 점검 바로 다음의 라이트 온보딩 "Get started").
+    private static func setAppearance(_ appearance: XCUIDevice.Appearance) {
+        guard XCUIDevice.shared.appearance != appearance else { return }
+        XCUIDevice.shared.appearance = appearance
+        Thread.sleep(forTimeInterval: 2)
     }
 
     private func audit(_ arguments: [String], waitFor element: (XCUIApplication) -> XCUIElement) throws {
@@ -56,6 +71,12 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-resultDemo", "-demoInvalid"] + hrvNotYetRequested) { $0.buttons["Done"] }
     }
 
+    /// 테스트 화면 — 남색 면 위의 자극 원. 라이트/다크와 상관없이 같은 화면이라 한 번만 점검한다.
+    /// 점검 중에도 세션이 돌아 자극이 켜질 수 있다(켜진 상태의 "TAP!" 글자도 점검 대상이 된다).
+    func testTestScreen() throws {
+        try audit(["-autotest"]) { $0.descendants(matching: .any)["touchCatcher"] }
+    }
+
     func testDataScreen() throws {
         let app = FlowUITests.launch(["-homeDemo"])
         XCTAssertTrue(app.buttons["Data on this device"].waitForExistence(timeout: 5))
@@ -86,5 +107,38 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testTrendAtTheLargestTextSize() throws {
         try audit(["-trendDemo", "-trendSelect", "3"] + largestText) { $0.staticTexts["Trend"] }
+    }
+
+    // MARK: 다크 모드에서 같은 점검
+
+    /// 다크 모드에서만 드러나는 대비 문제가 있다(#35에서는 반대로 라이트에서만 걸린 문제가 있었다). 기기 설정을 다크로 바꿔
+    /// 점검하고, `tearDown`이 라이트로 되돌린다.
+    private func auditInDark(_ arguments: [String], waitFor element: (XCUIApplication) -> XCUIElement) throws {
+        Self.setAppearance(.dark)
+        try audit(arguments, waitFor: element)
+    }
+
+    func testOnboardingInDark() throws {
+        try auditInDark(["-resetOnboarding"]) { $0.buttons["Get started"] }
+    }
+
+    func testHomeInDark() throws {
+        try auditInDark(["-homeDemo"]) { $0.buttons["Measure"] }
+    }
+
+    func testInstructionsInDark() throws {
+        try auditInDark(["-autointro"]) { $0.buttons["Start"] }
+    }
+
+    func testResultInDark() throws {
+        try auditInDark(["-resultDemo"] + hrvNotYetRequested) { $0.buttons["Done"] }
+    }
+
+    func testInvalidResultInDark() throws {
+        try auditInDark(["-resultDemo", "-demoInvalid"] + hrvNotYetRequested) { $0.buttons["Done"] }
+    }
+
+    func testTrendInDark() throws {
+        try auditInDark(["-trendDemo", "-trendSelect", "3"]) { $0.staticTexts["Trend"] }
     }
 }
