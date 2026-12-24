@@ -156,7 +156,7 @@ struct ReferenceBlock<Content: View>: View {
         .padding(SaeTheme.Spacing.l)
         .overlay(
             RoundedRectangle(cornerRadius: SaeTheme.Radius.card)
-                .strokeBorder(Color.secondary.opacity(0.3), lineWidth: 1)
+                .strokeBorder(SaeTheme.Palette.hairline, lineWidth: 1)
         )
     }
 }

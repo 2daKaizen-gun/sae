@@ -104,7 +104,7 @@ struct TrendView: View {
             }
             if let selectedDay {
                 RuleMark(x: .value("trend.axis_day", selectedDay, unit: .day))
-                    .foregroundStyle(.secondary.opacity(0.4))
+                    .foregroundStyle(SaeTheme.Palette.secondaryText.opacity(0.4))
             }
         }
         // 눈금선만 — 글자는 아래 오버레이와 바깥 HStack이 그린다.

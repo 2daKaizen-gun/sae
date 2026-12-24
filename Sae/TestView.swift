@@ -71,6 +71,11 @@ struct TestView: View {
     private var testContent: some View {
         GeometryReader { proxy in
             VStack(spacing: SaeTheme.Spacing.xl) {
+                // 제목은 바가 아니라 화면 안에 둔다. 남색 바에 제목을 올리면 푸시되는 동안 대비 점검에 걸렸다.
+                Text("test.title")
+                    .font(.headline)
+                    .foregroundStyle(SaeTheme.Night.text)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 StimulusPad(
                     isStimulusVisible: runner.isStimulusVisible,
@@ -90,6 +95,7 @@ struct TestView: View {
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(SaeTheme.Night.secondaryText)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Spacer(minLength: 0)
 
@@ -108,7 +114,6 @@ struct TestView: View {
         }
         .background(SaeTheme.Night.ground.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
-        .navigationTitle("test.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(SaeTheme.Night.ground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)

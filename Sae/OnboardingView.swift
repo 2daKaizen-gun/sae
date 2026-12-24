@@ -20,17 +20,23 @@ struct OnboardingView: View {
                     item(symbol: "timer", title: "onboarding.what_title", body: "onboarding.what_body")
                     item(symbol: "cross.case", title: "onboarding.not_title", body: "onboarding.not_body")
                     item(symbol: "lock.iphone", title: "onboarding.privacy_title", body: "onboarding.privacy_body")
-
-                    Button(action: onFinish) {
-                        Text("onboarding.start")
-                            .frame(maxWidth: .infinity)
-                            .foregroundStyle(SaeTheme.Palette.onBrand)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
                 }
                 .padding(SaeTheme.Spacing.xl)
             }
+        }
+        // 시작 버튼은 스크롤 끝이 아니라 화면 아래에 고정한다. 스크롤 끝에 두면 첫 화면에서 버튼이 홈 인디케이터에
+        // 반쯤 걸려 보였고, 접근성 점검이 가려진 글자의 대비를 실패로 잡았다.
+        .safeAreaInset(edge: .bottom) {
+            Button(action: onFinish) {
+                Text("onboarding.start")
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(SaeTheme.Palette.onBrand)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .padding(.horizontal, SaeTheme.Spacing.xl)
+            .padding(.vertical, SaeTheme.Spacing.m)
+            .background(SaeTheme.Palette.background)
         }
         .background(SaeTheme.Palette.background)
     }
