@@ -77,7 +77,7 @@ struct TimingLabView: View {
              ? String(localized: "session.save_failed")
              : String(format: String(localized: "timinglab.saved_sessions"), savedSessions.count))
             .font(.caption.monospacedDigit())
-            .foregroundStyle(didSaveFail ? SaeTheme.Palette.problem : Color.secondary)
+            .foregroundStyle(didSaveFail ? SaeTheme.Palette.problem : SaeTheme.Palette.secondaryText)
     }
 
     /// 측정 조건 — 주사율·시계 계약·보정 오프셋. 재현에 필요한 값을 공개한다(timing-engine §9).
@@ -88,7 +88,7 @@ struct TimingLabView: View {
 
             Text(String(format: String(localized: "timinglab.uncalibrated"), PVTSessionRunner.calibrationOffsetMs))
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SaeTheme.Palette.secondaryText)
 
             // 두 시계가 같은 단조 기준인지 — 이 설계의 전제(timing-engine §2). 깨지면 반응시간이
             // 통째로 무의미해지므로 실측값을 그대로 보여준다.
@@ -137,7 +137,7 @@ struct TimingLabView: View {
 
             Text(result.validity.localizedDescription)
                 .font(.caption)
-                .foregroundStyle(result.validity == .valid ? Color.secondary : SaeTheme.Palette.problem)
+                .foregroundStyle(result.validity == .valid ? SaeTheme.Palette.secondaryText : SaeTheme.Palette.problem)
         }
     }
 
@@ -152,10 +152,10 @@ struct TimingLabView: View {
                     result.deltaSeconds * 1_000,
                     String(localized: result.holds ? "timinglab.clock_ok" : "timinglab.clock_broken")
                 ))
-                .foregroundStyle(result.holds ? Color.secondary : SaeTheme.Palette.problem)
+                .foregroundStyle(result.holds ? SaeTheme.Palette.secondaryText : SaeTheme.Palette.problem)
             } else {
                 Text("timinglab.clock_pending")
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(SaeTheme.Palette.secondaryText)
             }
         }
         .font(.caption.monospacedDigit())
