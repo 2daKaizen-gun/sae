@@ -2422,19 +2422,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This measurement was a little unsteady, so there's no score. Wait for the green, then give it one more try?"
+            "value": "This measurement was a little unsteady, so there's no score. Wait for the circle to light up, then give it one more try?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今回は測定が少し不安定だったので、スコアは出していません。緑になるまで待って、もう一度だけやってみませんか？"
+            "value": "今回は測定が少し不安定だったので、スコアは出していません。円が光るまで待って、もう一度だけやってみませんか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이번엔 측정이 조금 흔들려서 점수를 내지 않았어요. 초록색이 될 때까지 기다렸다가, 한 번만 더 해 볼까요?"
+            "value": "이번엔 측정이 조금 흔들려서 점수를 내지 않았어요. 원이 켜질 때까지 기다렸다가, 한 번만 더 해 볼까요?"
           }
         }
       }
