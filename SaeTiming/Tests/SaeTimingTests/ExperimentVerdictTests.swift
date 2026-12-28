@@ -118,4 +118,28 @@ struct ExperimentVerdictTests {
             Issue.record("60 ms 느려진 실험은 달랐다여야 한다"); return
         }
     }
+
+    /// **score-algorithm §8-2 계산 예시 전체**("30분 일찍 눕기"): 연습 별 5개 → 기준 7개(중앙값 310, 표준편차 13.45)
+    /// → 실험 7개(중앙값 292) → 차이 −18 ms, |−18| > 13.45 → "달랐다, 빨라짐". 문서의 숫자를 바꾸면 이 테스트도 바꾼다.
+    @Test func theWorkedExampleInTheDoc() {
+        let practice = (0..<5).map { star(day: $0, median: 350) }
+        let usual = [290.0, 300, 300, 310, 310, 320, 330].enumerated().map { star(day: 5 + $0.offset, median: $0.element) }
+        let id = UUID()
+        let trial = [290.0, 295, 288, 300, 292, 285, 297].enumerated().map {
+            star(day: 13 + $0.offset, median: $0.element, experiment: id)
+        }
+
+        let split = PracticeSplit.split(practice + usual + trial)
+        #expect(split.practice == practice)
+
+        let choice = Baseline.choose(from: split.counted, before: Date(timeIntervalSince1970: 1_800_000_000 + 13 * 86_400))
+        guard case .ready(let baseline) = choice else { Issue.record("기준 없음"); return }
+        #expect(baseline.medianRTms == 310)
+        #expect(abs(baseline.spreadMs - 13.45) < 0.01)
+
+        let verdict = ExperimentVerdict.judge(baseline: choice, experimentStars: split.counted.filter { $0.experimentID == id })
+        guard case .differed(let comparison, .faster) = verdict else { Issue.record("달랐다·빨라짐이어야 한다: \(verdict)"); return }
+        #expect(comparison.experimentMedianRTms == 292)
+        #expect(comparison.differenceMs == -18)
+    }
 }
