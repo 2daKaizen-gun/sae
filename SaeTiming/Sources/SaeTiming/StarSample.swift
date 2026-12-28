@@ -13,12 +13,15 @@ public struct StarSample: Equatable, Sendable {
     public let lapseCount: Int
     /// 세션 타당도 게이트(`SessionValidator`)를 통과했는지. 무효 측정은 별이 되지 않는다.
     public let isValid: Bool
+    /// 이 별이 속한 실험 별자리. nil이면 **평소 별**(아무것도 바꾸지 않은 측정 — 기준 별자리와 흩어진 별).
+    public let experimentID: UUID?
 
-    public init(startedAt: Date, medianRTms: Double?, lapseCount: Int, isValid: Bool) {
+    public init(startedAt: Date, medianRTms: Double?, lapseCount: Int, isValid: Bool, experimentID: UUID? = nil) {
         self.startedAt = startedAt
         self.medianRTms = medianRTms
         self.lapseCount = lapseCount
         self.isValid = isValid
+        self.experimentID = experimentID
     }
 
     /// 별이 되는 측정인지 — 유효하고 중앙값이 있어야 한다.
