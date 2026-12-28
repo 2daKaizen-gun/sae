@@ -119,7 +119,7 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 
 | 문서 | 내용 |
 |------|------|
-| [`CONCEPT.md`](docs/CONCEPT.md) | 콘셉트와 MVP 계획 |
+| [`ROADMAP.md`](docs/ROADMAP.md) | 기획 배경, 만든 것, v2 구상, 미룬 일·열린 결정 |
 | [`CONSTITUTION.md`](docs/CONSTITUTION.md) | 프로젝트 규칙 |
 | [`data-model.md`](docs/data-model.md) | SwiftData 스키마(ERD) |
 | [`tech-stack.md`](docs/tech-stack.md) | 라이브러리와 고른 이유 |

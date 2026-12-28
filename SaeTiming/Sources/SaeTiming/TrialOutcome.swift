@@ -23,7 +23,7 @@ public enum TrialOutcome: Equatable {
 
 /// trial 판정 로직 — 순수 함수(제1조 3항: 정확도는 테스트로 증명, "나중에 테스트" 없음).
 public enum TrialClassifier {
-    /// 기본 lapse 임계값 500ms (CONCEPT §1, score-algorithm §1-1, timing-engine §8-1).
+    /// 기본 lapse 임계값 500ms (ROADMAP §1-1, score-algorithm §1-1, timing-engine §8-1).
     public static let defaultLapseThresholdMs = 500.0
 
     /// 기본 무응답 타임아웃 **10초**.
