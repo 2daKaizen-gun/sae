@@ -47,7 +47,9 @@
 
 ## 상태
 
-완성했고, 더 넣을 기능은 없습니다. PVT 점수·심박 변이도·손떨림을 구현했고, 모든 화면이 최종 디자인이며, 전체 흐름을 CI의 iOS 시뮬레이터에서 테스트합니다.
+**v1.0은 완성했고([릴리스](https://github.com/2daKaizen-gun/sae/releases/tag/v1.0)), 지금은 v2 "나만의 밤하늘"을 만들고 있습니다.** 유효한 측정 하나가 별 하나가 되고, 사용자가 고른 실험 하나가 별자리 하나가 됩니다. 그 아래에서 앱은 한 사람 안에서 조건을 바꿔 비교하는 실험 노트로 동작합니다. 계획과 진행 상황은 [`ROADMAP.md`](docs/ROADMAP.md)에 있습니다.
+
+아래 내용은 v1.0 기준입니다. PVT 점수·심박 변이도·손떨림을 구현했고, 전체 흐름을 CI의 iOS 시뮬레이터에서 테스트합니다.
 
 하지 않은 것:
 
@@ -144,7 +146,8 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 **技術**：SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
 テスト：コア 96 / アプリ 26 / UI 23（アクセシビリティ監査をライト・ダーク・最大文字サイズで実行）。プルリクエストごとに CI で実行します。
 
-**状態**：完成しています。実機の iPhone を持っていないため、実機での検証はしていません（シミュレータのみ）。表示・タッチの遅延補正もしていません。
+**状態**：v1.0 は完成しています。いまは v2「自分だけの夜空」を開発中です（有効な測定ひとつが星ひとつ、自分で選んだ実験ひとつが星座ひとつになります）。計画は [`docs/ROADMAP.md`](docs/ROADMAP.md)（韓国語）にあります。
+実機の iPhone を持っていないため、実機での検証はしていません（シミュレータのみ）。表示・タッチの遅延補正もしていません。
 設計ドキュメントは韓国語です：[`docs/`](docs/)
 
 ---
@@ -163,7 +166,8 @@ HRV (HealthKit) and hand tremor (CoreMotion) are shown for reference only and ar
 **Stack**: SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
 Tests: core 96 / app 26 / UI 23 (the accessibility audit runs in light, dark and at the largest text size), run in CI on every pull request.
 
-**Status**: finished. I don't have an iPhone, so it is not verified on a real device (simulator only), and display/touch latency is not calibrated.
+**Status**: v1.0 is finished. v2, "my own night sky", is in development: every valid measurement becomes a star, and every experiment you choose becomes a constellation. The plan is in [`docs/ROADMAP.md`](docs/ROADMAP.md) (in Korean).
+I don't have an iPhone, so it is not verified on a real device (simulator only), and display/touch latency is not calibrated.
 The design docs are in Korean: [`docs/`](docs/)
 
 ---
