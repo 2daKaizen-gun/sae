@@ -24,7 +24,7 @@ public struct SeededGenerator: RandomNumberGenerator {
 /// 실제 표시는 `Timer`가 아니라 `CADisplayLink`로 이 값을 소비한다(드리프트 회피, timing-engine §3).
 /// 다만 **값 생성 자체는 순수·테스트 가능하게** 분리해 둔다.
 public enum ISIScheduler {
-    /// 표준 ISI 범위 2~10초 (CONCEPT §1, timing-engine §3).
+    /// 표준 ISI 범위 2~10초 (ROADMAP §1-1, timing-engine §3).
     public static let defaultRangeMs = 2_000...10_000
 
     /// 시드와 개수가 같으면 **항상 같은 수열**을 돌려준다(재현 가능성).

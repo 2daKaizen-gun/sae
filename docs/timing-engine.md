@@ -7,7 +7,7 @@
 > 여기서 확정**한다.
 
 - **최종 수정:** 2026-12-21 (§6-1 자극을 남색 면 위의 원으로 · 초록 자극 대비 결정 닫음)
-- **상태:** 설계 문서 (구현은 1주차, `CONCEPT.md` §7)
+- **상태:** 설계 문서 (구현은 1주차, `ROADMAP.md` §2)
 - **관련 스키마:** `PVTSession.displayRefreshHz` · `PVTSession.calibrationOffsetMs` · `PVTTrial`(`stimulusAt`/`respondedAt`/`reactionTimeMs`)
 
 ---
@@ -176,19 +176,9 @@ reactionTimeMs = (touch.timestamp − stimulusFrameTimestamp) × 1000 − calibr
 
 ---
 
-## Deferred (지금 만들지 않는다 — 제7조)
+## 미룬 일 · 열린 결정
 
-- **기기별 보정 자동 프로파일링** — 기기·OS별 오프셋 자동 추정. MVP는 보수적 상수 + 미검증 표기.
-- **적응형 ISI / 세션 길이** — 표준 고정 파라미터부터.
-
----
-
-## 열린 결정
-
-- **응답 이벤트 획득 경로** — `UIKit` 저수준 터치(`UITouch.timestamp`)를 SwiftUI에 어떻게 연결할지(`UIViewRepresentable` 등). 고수준 제스처의 지연을 피하는 게 조건.
-- ~~**타임아웃 문턱**(무응답 판정) 값~~ → **10초로 확정**(2026-09-23, `score-algorithm.md` Phase 2 확정 ③). **문헌값이 아니라 90초 세션에 맞춘 UX 판단**이며, 원자료 보존으로 재계산 가능하다. PVT 표준 관례값을 확인하면 갱신한다.
-- **보정 상수 확보 시점·방법** — Mac+기기+포토다이오드 확보 후 8-3 수행.
-- **최소 유효 trial 수**(타당도 게이트, `score-algorithm.md` §1-3와 공유).
+[`ROADMAP.md`](ROADMAP.md) §4-1(미룬 일)·§5-1(열린 결정)로 옮겼다(2026-12-28). 이 문서는 지금 동작하는 설계만 다룬다.
 
 ---
 
@@ -196,4 +186,4 @@ reactionTimeMs = (touch.timestamp − stimulusFrameTimestamp) × 1000 − calibr
 
 - `CONSTITUTION.md` 제1조(정확도)·제2조(정직성)·제7조(단순함).
 - `tech-stack.md` §1(정밀 타이밍 스택), `data-model.md`(`PVTSession`/`PVTTrial`), `score-algorithm.md`(이 원자료를 점수로).
-- PVT 배경: `CONCEPT.md` §1.
+- PVT 배경: `ROADMAP.md` §1-1.

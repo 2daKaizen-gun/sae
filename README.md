@@ -47,7 +47,9 @@
 
 ## 상태
 
-완성했고, 더 넣을 기능은 없습니다. PVT 점수·심박 변이도·손떨림을 구현했고, 모든 화면이 최종 디자인이며, 전체 흐름을 CI의 iOS 시뮬레이터에서 테스트합니다.
+**v1.0은 완성했고([릴리스](https://github.com/2daKaizen-gun/sae/releases/tag/v1.0)), 지금은 v2 "나만의 밤하늘"을 만들고 있습니다.** 유효한 측정 하나가 별 하나가 되고, 사용자가 고른 실험 하나가 별자리 하나가 됩니다. 그 아래에서 앱은 한 사람 안에서 조건을 바꿔 비교하는 실험 노트로 동작합니다. 계획과 진행 상황은 [`ROADMAP.md`](docs/ROADMAP.md)에 있습니다.
+
+아래 내용은 v1.0 기준입니다. PVT 점수·심박 변이도·손떨림을 구현했고, 전체 흐름을 CI의 iOS 시뮬레이터에서 테스트합니다.
 
 하지 않은 것:
 
@@ -77,7 +79,7 @@ open Sae.xcodeproj          # iPhone 시뮬레이터에서 "Sae" 스킴을 실�
 **테스트** — 세 묶음이 있고, 모두 [CI](.github/workflows/tests.yml)가 풀 리퀘스트마다 돌립니다.
 
 ```sh
-cd SaeTiming && swift test  # 측정 코어 + 캐릭터 계층, 96개, 시뮬레이터 필요 없음
+cd SaeTiming && swift test  # 측정 코어 + 캐릭터 계층, 121개, 시뮬레이터 필요 없음
 
 xcodebuild test -project Sae.xcodeproj -scheme Sae \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # 앱 계층(26) + UI 테스트(23)
@@ -85,7 +87,7 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 
 | 묶음 | 실행 | 증명하는 것 |
 |------|------|------------|
-| `SaeTiming/Tests` (`SaeTimingTests`, `SaeVoiceTests`) | `swift test` · **PR과 `main` 푸시마다 CI** | 반응시간 계산과 분류, ISI 일정, 자극 일정, 시계 계약, 세션 유효성, 점수의 모든 기준점과 문서에 실은 계산 예시, 추이 데이터, 심박 변이도 선택, 합성 신호로 한 손떨림 분석, 사에짱의 대사 선택 |
+| `SaeTiming/Tests` (`SaeTimingTests`, `SaeVoiceTests`) | `swift test` · **PR과 `main` 푸시마다 CI** | 반응시간 계산과 분류, ISI 일정, 자극 일정, 시계 계약, 세션 유효성, 점수의 모든 기준점과 문서에 실은 계산 예시, 추이 데이터, 심박 변이도 선택, 합성 신호로 한 손떨림 분석, 사에짱의 대사 선택, v2 실험 판정(연습 별·기준·세 가지 결론과 문서의 계산 예시) |
 | `SaeTests` | `xcodebuild test`(iOS 시뮬레이터) · **PR과 `main` 푸시마다 CI**(러너의 최신 Xcode 26) | 기기 저장소에 들어가는 것: 유효한 세션은 원래 시행과 그날 점수를 저장하고 무효 세션은 점수를 저장하지 않음, 하루 점수 하나(그날 마지막 유효 세션, 나중의 무효 세션은 아무것도 지우지 않음), 첫 측정의 판정, 전체 삭제 뒤 아무것도 남지 않음, 추이의 오디오 그래프 데이터, 자극 패드 높이 규칙, 모든 문자열이 세 언어로 같은 서식 지정자와 함께 있음 |
 | `SaeUITests` | 같은 명령(XCUITest) · **CI** | **유효한 세션 전체** — 안내 → 실제 테스트(UI 테스트가 자극이 보일 때 탭) → 점수가 나온 결과 → 홈의 오늘 점수. 첫 실행 흐름, 데이터 삭제(취소하면 그대로, 확인하면 삭제), 테스트 화면을 포함한 모든 사용자 화면의 애플 접근성 점검(라이트·다크, 가장 큰 글자 크기). 예외는 하나로, 코드에 이유를 적었습니다: 시스템이 크기를 정하는 '완료' 바 버튼. |
 
@@ -119,7 +121,7 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 
 | 문서 | 내용 |
 |------|------|
-| [`CONCEPT.md`](docs/CONCEPT.md) | 콘셉트와 MVP 계획 |
+| [`ROADMAP.md`](docs/ROADMAP.md) | 기획 배경, 만든 것, v2 구상, 미룬 일·열린 결정 |
 | [`CONSTITUTION.md`](docs/CONSTITUTION.md) | 프로젝트 규칙 |
 | [`data-model.md`](docs/data-model.md) | SwiftData 스키마(ERD) |
 | [`tech-stack.md`](docs/tech-stack.md) | 라이브러리와 고른 이유 |
@@ -142,9 +144,10 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 心拍変動（HealthKit）と手のふるえ（CoreMotion）は参考として表示するだけで、スコアには入れていません。データは端末の中だけに保存します。
 
 **技術**：SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
-テスト：コア 96 / アプリ 26 / UI 23（アクセシビリティ監査をライト・ダーク・最大文字サイズで実行）。プルリクエストごとに CI で実行します。
+テスト：コア 121 / アプリ 26 / UI 23（アクセシビリティ監査をライト・ダーク・最大文字サイズで実行）。プルリクエストごとに CI で実行します。
 
-**状態**：完成しています。実機の iPhone を持っていないため、実機での検証はしていません（シミュレータのみ）。表示・タッチの遅延補正もしていません。
+**状態**：v1.0 は完成しています。いまは v2「自分だけの夜空」を開発中です（有効な測定ひとつが星ひとつ、自分で選んだ実験ひとつが星座ひとつになります）。計画は [`docs/ROADMAP.md`](docs/ROADMAP.md)（韓国語）にあります。
+実機の iPhone を持っていないため、実機での検証はしていません（シミュレータのみ）。表示・タッチの遅延補正もしていません。
 設計ドキュメントは韓国語です：[`docs/`](docs/)
 
 ---
@@ -161,9 +164,10 @@ The score comes from the PVT results only, and every part of it can be traced ba
 HRV (HealthKit) and hand tremor (CoreMotion) are shown for reference only and are not in the score. Everything stays on the device.
 
 **Stack**: SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
-Tests: core 96 / app 26 / UI 23 (the accessibility audit runs in light, dark and at the largest text size), run in CI on every pull request.
+Tests: core 121 / app 26 / UI 23 (the accessibility audit runs in light, dark and at the largest text size), run in CI on every pull request.
 
-**Status**: finished. I don't have an iPhone, so it is not verified on a real device (simulator only), and display/touch latency is not calibrated.
+**Status**: v1.0 is finished. v2, "my own night sky", is in development: every valid measurement becomes a star, and every experiment you choose becomes a constellation. The plan is in [`docs/ROADMAP.md`](docs/ROADMAP.md) (in Korean).
+I don't have an iPhone, so it is not verified on a real device (simulator only), and display/touch latency is not calibrated.
 The design docs are in Korean: [`docs/`](docs/)
 
 ---
