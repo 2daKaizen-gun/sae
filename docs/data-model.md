@@ -4,7 +4,7 @@
 > 범위는 v1(`ROADMAP.md` §2). 그 너머는 `ROADMAP.md`의 미룬 일로 보내 미리 만들지 않는다(헌법 제7조).
 > 모든 데이터는 **온디바이스**에 남고 서버로 보내지 않는다(제3조).
 
-- **최종 수정:** 2026-10-28 (삭제 정책)
+- **최종 수정:** 2026-12-29 (세션 길이·점수 성분·관계를 지금 코드에 맞춤)
 - **저장소:** SwiftData (로컬)
 
 ---
@@ -23,13 +23,11 @@
 erDiagram
     PVTSession ||--|{ PVTTrial : "has trials"
     DailyScore }o--o| PVTSession : "scored from (last valid)"
-    DailyScore }o--o{ HRVReading : "aggregates"
-    DailyScore }o--o{ TremorReading : "aggregates"
 
     PVTSession {
         UUID id PK
         Date startedAt
-        Int durationMs "약 60~90초"
+        Int durationMs "12 trial, 약 80초"
         Int stimulusCount
         Double meanRTms "평균 반응시간"
         Double medianRTms
@@ -93,7 +91,7 @@ erDiagram
 ## 엔티티 설명
 
 ### `PVTSession` — 한 번의 PVT 측정 (제품의 심장)
-90초 측정 1회. 세션 요약 지표(평균 RT, lapse, fastest 10%, false start)를 담되, **원자료는 `PVTTrial`에** 둔다. `displayRefreshHz`·`calibrationOffsetMs`는 제1조의 "측정하고 보정한다"를 데이터로 증명하는 필드다. false start가 과하면 `isValid=false`로 세션을 무효 처리.
+12 trial(약 80초) 측정 1회. 세션 요약 지표(평균 RT, lapse, fastest 10%, false start)를 담되, **원자료는 `PVTTrial`에** 둔다. `displayRefreshHz`·`calibrationOffsetMs`는 제1조의 "측정하고 보정한다"를 데이터로 증명하는 필드다. false start가 과하면 `isValid=false`로 세션을 무효 처리.
 
 `invalidReason`은 무효 판정의 **근거**를 안정된 코드(`tooManyFalseStarts` / `tooFewValidTrials`)로 남긴다. "왜 무효인가"에 답하지 못하면 판정이 블랙박스가 된다(제2조 2항). 화면 문장은 코드가 아니라 String Catalog가 만든다(제5조 1항).
 
@@ -102,7 +100,7 @@ erDiagram
 
 `stimulusAt`은 **null일 수 있다**: false start는 자극이 켜지기 전에 누른 것이라 기록할 온셋이 없다. 예정돼 있던 목표 시각을 마치 표시된 것처럼 적으면 없는 측정을 지어내는 셈이 된다(제2조 1항). 벽시계 값(`stimulusAt`·`respondedAt`)은 **사람이 읽기 위한 기록**이고, 반응시간은 단조 시계로 이미 계산돼 저장된다 — 저장된 두 Date를 빼서 RT를 재구성하지 않는다(timing-engine §2).
 
-### `HRVReading` — 자율신경/회복 (2~3주차)
+### `HRVReading` — 자율신경/회복 (참고 지표)
 HealthKit(애플워치) 또는 스트레치의 카메라 PPG에서 온 HRV. **HealthKit이 주는 HRV는 SDNN**이라 필드도 `sdnnMs`다(2026-09-29 정정 — 처음엔 RMSSD로 적었으나 HealthKit에 RMSSD 타입은 없다). 카메라 PPG를 도입하면 그때 지표를 다시 정한다. `healthKitSampleID`는 HealthKit 샘플의 UUID로, 같은 샘플을 다시 읽어도 **한 번만 저장**하게 하는 키다(2026-09-29 추가). HRV는 **冴え度에 들어가지 않는 참고 지표**다(score-algorithm §2). `source`로 출처, `isEstimated`로 추정 여부를 명시한다(제2조 3항).
 
 ### `TremorReading` — 신체 피로 (참고 지표, 2026-10-19 구현)
@@ -110,8 +108,8 @@ CoreMotion 가속도 약 10초 기록에서 뽑은 생리적 손떨림. 처음 �
 
 **`deviceModel`을 함께 남긴다** — 같은 논문이 기기 질량이 손떨림 스펙트럼을 바꾼다고 보고하므로, 다른 기기에서 잰 값과 섞어 비교하면 안 된다(제2조). 기종 식별자는 기기 밖으로 나가지 않는다(제3조). 冴え度에는 들어가지 않는다(score-algorithm §3-2).
 
-### `DailyScore` — 冴え度 (2주차~)
-하루 1개. 세 신호를 융합한 0~100 점수. **구성요소를 분리 저장**해 설명 가능성을 보장하고, さえちゃん 대사는 이 값을 왜곡 없이 전달한다(제4조). HRV·손떨림이 없는 날은 각성(PVT) 성분만으로도 산출 가능하도록 두 성분은 optional이며, **MVP에서는 항상 nil**이다(Phase 2 확정 ①).
+### `DailyScore` — 冴え度
+하루 1개. PVT 결과로만 낸 0~100 점수(score-algorithm Phase 2 확정 ①). **구성요소를 분리 저장**해 설명 가능성을 보장하고, さえちゃん 대사는 이 값을 왜곡 없이 전달한다(제4조). HRV·손떨림이 없는 날은 각성(PVT) 성분만으로도 산출 가능하도록 두 성분은 optional이며, **MVP에서는 항상 nil**이다(Phase 2 확정 ①).
 
 **`explanation` 문자열 대신 원지표를 저장한다 (2026-09-23 변경).** 설명을 문장으로 저장하면 **저장 시점의 언어가 박제**되어, 사용자가 언어를 바꾸거나 카피를 고치면 과거 기록만 옛 문장으로 남는다(제5조 2항). 그래서 문장 대신 **문장을 만들 재료**(`lapseCount`·`respondedCount`·`medianRTms`·`fastest10PctMeanRTms`·`falseStartCount`)를 저장하고, 문장은 표시 계층이 String Catalog로 만든다. 저장물이 요약문이 아니라 **검증 가능한 숫자**가 되므로 설명 가능성(제2조 2항)은 오히려 강해진다.
 
@@ -131,7 +129,7 @@ CoreMotion 가속도 약 10초 기록에서 뽑은 생리적 손떨림. 처음 �
 
 - `PVTSession 1 : N PVTTrial` — 소유 관계(cascade delete). 세션을 지우면 trial도 지운다.
 - `DailyScore → PVTSession` (to-one, optional) — **그날 점수를 만든 마지막 유효 세션**을 가리킨다. 원자료까지 거슬러 올라가 사후 검증하기 위해서다(제1조 3항). 같은 날의 `DailyScore`는 `day`(자정 기준) **날짜 조회**로 찾아 갱신한다(2026-09-23 구현으로 확정).
-- `DailyScore ↔ {HRVReading, TremorReading}` — MVP 점수에 넣지 않으므로 아직 관계 없음. 3주차에 성분으로 합류할 때 정한다.
+- `DailyScore ↔ {HRVReading, TremorReading}` — 점수에 넣지 않으므로 관계가 없다(ERD에도 없다). 점수 성분으로 합류하게 되면 그때 정한다.
 
 ---
 
