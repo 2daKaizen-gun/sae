@@ -65,7 +65,8 @@ public extension PVTSessionSummary {
     }
 
     /// 정렬된 값의 중앙값. 짝수 개면 가운데 두 값의 평균(표준 정의).
-    private static func median(of sorted: [Double]) -> Double? {
+    /// 실험 판정(`Baseline`, `ExperimentVerdict`)도 같은 정의를 쓰도록 패키지 안에 연다.
+    static func median(of sorted: [Double]) -> Double? {
         guard !sorted.isEmpty else { return nil }
         let mid = sorted.count / 2
         return sorted.count.isMultiple(of: 2) ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
