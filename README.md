@@ -100,7 +100,7 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 | `SaeTiming/Sources/SaeTiming` | **측정 코어** — 반응시간 계산, 시행 분류, ISI 일정, 자극 일정, 시계 계약, 세션 요약과 유효성, 사에 점수, 추이 데이터, 심박 변이도 표본 선택, 손떨림 분석. UIKit/SwiftUI를 쓰지 않습니다. |
 | `SaeTiming/Sources/SaeVoice` | **캐릭터 계층** — 사에짱의 대사를 고릅니다. `SaeTiming`을 읽기만 하고, `SaeTiming`은 이 계층을 모릅니다. |
 | `Sae/` | iOS 앱: 실행 중 타이밍(`PVTSessionRunner`, `TouchCatcher`, `StimulusPad`), SwiftData 모델, HealthKit 읽기, 화면, `DesignSystem/`, String Catalog, 개인정보 매니페스트. |
-| `docs/` | 설계 문서(한국어): 콘셉트, 타이밍 엔진, 점수 알고리즘, 캐릭터 말투, 데이터 모델. |
+| `docs/` | 설계 문서(한국어): 헌법, 로드맵, 타이밍 엔진, 점수 알고리즘, 캐릭터 말투, 데이터 모델. |
 | `tools/` | `make-app-icon.swift` — 앱 아이콘을 다시 만듭니다. |
 
 ### DEBUG 실행 인자
