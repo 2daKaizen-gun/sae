@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Sae v2 — 나만의 밤하늘 목업 (확정 2026-12-30)</title>
+<style>
+  body{margin:0;font-family:var(--font-sans,-apple-system,system-ui,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717);font-size:14px;line-height:1.5}
+  h2{font-size:17px;margin:30px 0 4px}
+  h2:first-child{margin-top:0}
+  .sub{color:var(--muted-foreground,#666);margin:0 0 12px}
+  .done{display:inline-block;background:var(--secondary,#eef6ee);color:var(--secondary-foreground,#222);border-radius:6px;padding:1px 7px;font-size:12px;margin-left:6px}
+  .card{border:1px solid var(--border,#e5e5e5);border-radius:var(--radius,10px);padding:14px;background:var(--card,#fff);color:var(--card-foreground,#171717)}
+  .card h3{margin:0;font-size:14px}
+  .m{color:var(--muted-foreground,#666);font-size:12px}
+  .g4{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+  .phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+  ol.qs{padding-left:20px;margin:6px 0} ol.qs li{margin:4px 0}
+
+  /* 우주 — 어느 모드에서든 어둡게, 장식은 은은하게 */
+  .space{position:relative;overflow:hidden;background:
+      radial-gradient(60% 45% at 78% 22%,rgba(120,80,200,.35),transparent 70%),
+      radial-gradient(55% 40% at 18% 70%,rgba(40,140,170,.30),transparent 70%),
+      radial-gradient(40% 30% at 60% 85%,rgba(200,90,150,.16),transparent 70%),
+      linear-gradient(180deg,#0b1424 0%,#070B12 60%,#05070d 100%)}
+  .space::before{content:"";position:absolute;inset:-20%;background:linear-gradient(125deg,transparent 38%,rgba(190,210,255,.10) 47%,rgba(220,230,255,.16) 50%,rgba(190,210,255,.10) 53%,transparent 62%);filter:blur(6px);pointer-events:none}
+  .space svg{position:relative;display:block;width:100%;height:auto}
+
+  .phone{border-radius:34px;padding:9px;background:#05070c;box-shadow:0 0 0 1px #263040 inset}
+  .scr{border-radius:26px;overflow:hidden;min-height:540px;display:flex;flex-direction:column;position:relative}
+  .skyArea{padding:14px 14px 10px;color:#E8EEF5}
+  .ui{flex:1;padding:12px 14px 16px;display:flex;flex-direction:column;gap:9px}
+  .dark .ui{background:#070B12;color:#E8EEF5}
+  .light .ui{background:#FFFFFF;color:#1c1c1e}
+  .panel{border-radius:14px;padding:10px 12px;font-size:12px}
+  .dark .panel{background:#111823;border:1px solid #1f2937}
+  .light .panel{background:#F4F6F9;border:1px solid #E5E9EF}
+  .s{font-size:12px} .dark .s{color:#98989D} .light .s{color:#636366} .skyArea .s{color:#A9B6C8}
+  .t{font-size:11px;display:flex;justify-content:space-between;color:#A9B6C8}
+  h4{margin:2px 0 0;font-size:19px}
+  .btn{background:#5FD3E6;color:#06222a;border-radius:14px;text-align:center;padding:11px;font-weight:600;font-size:14px}
+  .voice{border-left:3px solid #5FD3E6}
+  .pill{display:inline-block;border:1px solid currentColor;opacity:.7;border-radius:999px;padding:0 8px;font-size:11px}
+  .lc{display:flex;align-items:center;gap:10px}
+  .mini{width:46px;height:46px;border-radius:10px;flex:0 0 46px}
+  .mode{font-size:11px;text-align:center;color:var(--muted-foreground,#666);margin-top:6px}
+  .pop{position:absolute;left:14px;right:14px;top:150px;border-radius:16px;padding:12px;background:rgba(17,24,35,.95);border:1px solid #2b3b52;color:#E8EEF5;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .tool{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tool span{text-align:center;border-radius:10px;padding:6px 0;font-size:12px;background:#111823;border:1px solid #1f2937}
+  .tool span.on{background:#5FD3E6;color:#06222a;border-color:#5FD3E6;font-weight:600}
+  .field{border-radius:10px;padding:8px 10px;font-size:13px;background:#111823;border:1px solid #1f2937}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#111823;border:1px solid #1f2937;border-radius:10px;padding:3px;gap:3px}
+  .seg span{text-align:center;padding:6px 0;border-radius:8px;font-size:12px;color:#98989D}
+  .seg span.on{background:#26344a;color:#E8EEF5;font-weight:600}
+  .step{font-size:11px;color:#5FD3E6;font-weight:600}
+  .lang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+</style>
+</head>
+<body>
+
+<h2>① 별 — 빛줄기 별 <span class="done">결정</span></h2>
+<p class="sub">반응 12개 = 빛줄기 12개(12시부터 시계 방향). 길이 = 반응시간 ÷ 그날 중앙값. 크기·밝기·색은 모든 별이 같습니다.</p>
+<div class="space" style="border-radius:var(--radius,10px);padding:12px"><svg id="starRow" viewBox="0 0 600 150"></svg></div>
+
+<h2>② 추천 별자리 — 실제 별자리 <span class="done">결정</span></h2>
+<p class="sub">기준은 작은곰자리(7). 추천은 5개 이상 — 처음 6개로 시작하고 카탈로그에 더해 갑니다. 선 그림의 밝은 별만 써서 7–20개 안에 맞췄고(판정 최소 7), 이름은 그 별자리 이름 그대로, 화면 언어로만 보입니다.</p>
+<div class="g4" id="consts"></div>
+
+<h2>③ 화면 — 기본 다크 모드</h2>
+<p class="sub">다크(기본): 하늘 밖은 거의 검은 남색. 라이트(설정에서 고를 때만): 하늘 밖이 흰색. 하늘은 어느 모드든 같은 우주 — 성운 색은 살리고 배경 별만 줄였습니다.</p>
+<div class="phones" id="phones"></div>
+
+<h2>④ 언어 — 한 화면에 한 언어</h2>
+<p class="sub">휴대폰 언어에 따라 화면 전체가 한 언어로만 바뀝니다(한국어 · 그 밖의 언어 → 한국어). 아래는 휴대폰 세 대를 나란히 놓은 비교입니다.</p>
+<div class="lang" id="lang"></div>
+
+<h2>⑤ 확정한 것 (2026-12-30)</h2>
+<ol class="qs">
+  <li><b>별:</b> 빛줄기 별 — 12개, 길이는 그날 중앙값 대비 상대값. 크기·밝기·색은 모두 같다.</li>
+  <li><b>기준 별자리:</b> 작은곰자리(별 7개). <b>추천 별자리:</b> 백조·사자·쌍둥이·오리온·큰곰·전갈 — 이 선 그림 그대로, 앞으로 카탈로그에 더해 간다.</li>
+  <li><b>별 수:</b> 최소 7 · 최대 20. <b>실험 목표 후보:</b> 30분 일찍 눕기 · 오후 커피 끊기 · 점심 뒤 10분 산책 · 짧은 낮잠 · 자기 전 화면 끄기 · 직접 적기.</li>
+  <li><b>만들기:</b> 바꿀 것 → 모양(추천 또는 직접: 별 찍기·선 잇기·지우기·선 자동) → 이름(추천은 그 별자리 이름, 직접은 사용자가).</li>
+  <li><b>화면:</b> 다크 기본, 라이트는 설정에서만(하늘 밖 흰색). 밤하늘은 항상 우주. 홈에 점수 고리 없음 — 별을 누르면 결과 + 사에짱 한 마디.</li>
+  <li><b>언어:</b> 기본 한국어, 휴대폰 언어가 일·영이면 그 언어. 한 화면에 한 언어.</li>
+</ol>
+<p class="m">자세한 이유와 규칙은 <code>docs/ROADMAP.md</code> §3-3. 숫자(310 ms ±13 등)는 <code>score-algorithm.md</code> §8의 계산 예시이고, 실제 측정이 아니다.</p>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const STIM='#5FD3E6', TXT='#E8EEF5';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function svg(w,h){return el('svg',{viewBox:`0 0 ${w} ${h}`})}
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return(s[5]+s[6])/2};
+// 배경 별: 적고 작고 흐리게
+function starfield(s,w,h,seed){const r=rng(seed),n=Math.round(w*h/700);
+  for(let i=0;i<n;i++)el('circle',{cx:r()*w,cy:r()*h,r:(.15+r()*.3)*(w/100),fill:'#c8d4e6',opacity:.12+r()*.3},s)}
+function defs(s){const d=el('defs',{},s);const g=el('radialGradient',{id:'glow'},d);
+  el('stop',{offset:'0%','stop-color':STIM,'stop-opacity':.22},g);el('stop',{offset:'100%','stop-color':STIM,'stop-opacity':0},g)}
+function rayStar(g,cx,cy,rts,R){const m=median(rts);
+  el('circle',{cx,cy,r:R*1.05,fill:'url(#glow)'},g);
+  rts.forEach((rt,i)=>{const a=-Math.PI/2+i*Math.PI/6,len=R*Math.max(.45,Math.min(1.6,rt/m));
+    el('line',{x1:cx,y1:cy,x2:cx+Math.cos(a)*len,y2:cy+Math.sin(a)*len,stroke:STIM,'stroke-width':Math.max(.5,R*.07),'stroke-linecap':'round',opacity:.9},g)});
+  el('circle',{cx,cy,r:R*.2,fill:TXT},g)}
+const daySet=i=>{const r=rng(i*31+5);return Array.from({length:12},()=>265+r()*70)};
+
+(function(){const s=document.getElementById('starRow');defs(s);starfield(s,600,150,7);
+  [['빠르고 고른 날 · 중앙값 253',[252,248,261,240,270,255,249,262,258,275,251,246]],
+   ['느리고 고른 날 · 중앙값 353',[352,348,361,340,370,355,349,362,358,380,351,346]],
+   ['들쭉날쭉한 날 · lapse 1',[262,310,255,420,280,250,330,520,270,300,265,290]],
+   ['오늘 · 중앙값 298',[290,302,288,310,296,285,300,305,294,299,291,297]]]
+  .forEach(([lab,rts],i)=>{const cx=75+i*150;rayStar(s,cx,62,rts,36);
+    el('text',{x:cx,y:138,fill:'#A9B6C8','font-size':11,'text-anchor':'middle'},s).textContent=lab})})();
+
+// 별자리 (100×100, 실제 별자리를 단순화)
+const LIGHT={ko:'작은곰자리',base:true,story:'꼬리 끝 북극성처럼, 평소의 나를 재는 기준.',
+  p:[[16,16],[32,28],[46,38],[58,52],[76,48],[86,68],[68,76]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]};
+const C=[
+ {ko:'백조자리',story:'은하수를 따라 날아가는 백조. 북십자라고도 불러요.',
+  p:[[50,10],[50,38],[50,62],[50,90],[30,32],[14,22],[70,44],[86,56]],l:[[0,1],[1,2],[2,3],[1,4],[4,5],[1,6],[6,7]]},
+ {ko:'사자자리',story:'물음표를 거꾸로 한 듯한 머리가 봄 하늘의 표지.',
+  p:[[70,72],[70,56],[64,42],[68,28],[80,20],[90,30],[34,46],[12,62],[34,64]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,8],[8,0]]},
+ {ko:'쌍둥이자리',story:'나란히 선 두 형제, 머리에 카스토르와 폴룩스.',
+  p:[[30,10],[56,14],[26,32],[22,54],[18,76],[12,92],[52,36],[52,58],[58,78],[66,92]],
+  l:[[0,2],[2,3],[3,4],[4,5],[1,6],[6,7],[7,8],[8,9],[2,6]]},
+ {ko:'오리온자리',story:'나란한 세 별, 허리띠가 겨울 하늘의 길잡이.',
+  p:[[46,8],[28,22],[66,26],[40,50],[48,48],[56,46],[32,86],[70,82],[84,14],[88,30],[84,44]],
+  l:[[0,1],[0,2],[1,3],[2,5],[3,4],[4,5],[3,6],[5,7],[2,8],[8,9],[9,10]]},
+ {ko:'전갈자리',story:'붉은 안타레스를 심장에 품고 꼬리를 말아 올린 여름 별자리.',
+  p:[[82,10],[86,22],[82,34],[72,30],[62,36],[56,46],[52,56],[48,68],[46,80],[42,90],[30,92],[20,86],[18,74],[28,70]],
+  l:[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13]]},
+ {ko:'큰곰자리',story:'등에 북두칠성을 지고 북쪽 하늘을 걷는 곰.',
+  p:[[8,22],[20,26],[31,31],[42,34],[60,22],[64,40],[46,46],[52,64],[48,86],[74,58],[82,82],[78,14],[92,24]],
+  l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3],[6,7],[7,8],[5,9],[9,10],[4,11],[11,12]]}];
+const MINE={p:[[14,64],[30,40],[50,52],[66,24],[84,44],[72,72],[46,80],[26,86]]};
+
+function drawConst(c,o={}){const filled=o.filled??c.p.length,hi=o.highlight??-1,g=el('g',{});
+  c.l.forEach(([a,b])=>{const lit=a<filled&&b<filled;
+    el('line',{x1:c.p[a][0],y1:c.p[a][1],x2:c.p[b][0],y2:c.p[b][1],stroke:lit?'#8ea2bd':'#26344a','stroke-width':.8,'stroke-dasharray':lit?'':'2 2'},g)});
+  c.p.forEach(([x,y],i)=>{
+    if(i===hi){el('circle',{cx:x,cy:y,r:8,fill:'rgba(95,211,230,.2)'},g);el('circle',{cx:x,cy:y,r:5,fill:'none',stroke:STIM,'stroke-width':.6},g)}
+    if(i<filled){if(o.rays)rayStar(g,x,y,daySet(i),o.rays);else el('circle',{cx:x,cy:y,r:2.6,fill:i===hi?STIM:TXT},g)}
+    else el('circle',{cx:x,cy:y,r:1.9,fill:'none',stroke:'#4e5f7a','stroke-width':.7,'stroke-dasharray':'1 1'},g)});
+  return g}
+function spaceSvg(w,h,seed){const s=svg(w,h);defs(s);starfield(s,w,h,seed);return s}
+function place(p,g,x,y,k){g.setAttribute('transform',`translate(${x},${y}) scale(${k})`);p.appendChild(g);return g}
+
+// ② 카드
+const wrap=document.getElementById('consts');
+function card(c,mine){const d=document.createElement('div');d.className='card';
+  const sp=document.createElement('div');sp.className='space';sp.style.cssText='border-radius:10px;margin-bottom:8px';
+  const s=spaceSvg(100,100,mine?9:c.p.length*13);
+  if(mine){el('rect',{x:6,y:6,width:88,height:88,rx:10,fill:'none',stroke:'#4e5f7a','stroke-dasharray':'3 3'},s);
+    el('text',{x:50,y:52,fill:TXT,'font-size':22,'text-anchor':'middle'},s).textContent='＋'}
+  else place(s,drawConst(c,{rays:3}),0,0,1);
+  sp.appendChild(s);d.appendChild(sp);
+  d.insertAdjacentHTML('beforeend',mine?`<h3>직접 만들기</h3><div class="m">별 7–20개 · 이름은 직접</div><div style="font-size:12px;margin-top:4px">별 찍기 · 선 잇기 · 지우기 · 선 자동</div>`
+   :`<h3>${c.ko}</h3><div class="m">${c.base?'기준 별자리 · ':''}별 ${c.p.length}개</div><div style="font-size:12px;margin-top:4px">${c.story}</div>`);
+  wrap.appendChild(d)}
+card(LIGHT);C.forEach(c=>card(c));card(null,true);
+
+// ③ 화면
+const phones=document.getElementById('phones');
+function phone(mode,label,build){const box=document.createElement('div'),p=document.createElement('div'),scr=document.createElement('div');
+  p.className='phone';scr.className='scr '+mode;p.appendChild(scr);box.appendChild(p);
+  box.insertAdjacentHTML('beforeend',`<div class="mode">${label}</div>`);phones.appendChild(box);build(scr)}
+function sky(scr,head,s){const a=document.createElement('div');a.className='skyArea space';a.innerHTML=head;a.appendChild(s);scr.appendChild(a)}
+function ui(scr,html){const u=document.createElement('div');u.className='ui';u.innerHTML=html;scr.appendChild(u);return u}
+const head=(time,sub,title)=>`<div class="t"><span>${time}</span><span>冴え</span></div><div class="s" style="margin-top:6px">${sub}</div><h4>${title}</h4>`;
+function homeSky(hi){const s=spaceSvg(100,92,3);place(s,drawConst(LIGHT,{filled:5,highlight:hi,rays:3}),14,0,.74);
+  [[9,34],[90,58]].forEach(([x,y],i)=>rayStar(s,x,y,daySet(40+i),2.2));
+  [[30,86],[40,88],[50,86],[60,88],[70,86]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:1.7,fill:'none',stroke:TXT,'stroke-width':.5},s));
+  el('text',{x:78,y:88,fill:'#7F90A8','font-size':3.6},s).textContent='연습 별';return s}
+const homeUI=`<div class="panel"><div style="display:flex;justify-content:space-between"><b>작은곰자리</b><span class="pill">기준 별자리</span></div>
+  <div class="s" style="margin-top:2px">별 5 / 7 · 별을 누르면 그날 결과가 보여요</div></div>
+  <div class="panel voice">사에: 작은곰이 꼬리까지 그려졌어요. 평소대로 재 주시면 돼요.</div>
+  <div style="flex:1"></div><div class="btn">오늘의 별 띄우기</div>`;
+
+phone('dark','홈 — 점수 고리 없음',scr=>{sky(scr,head('9:41','12월 29일 · 아침','오늘의 밤하늘'),homeSky());ui(scr,homeUI)});
+
+phone('dark','별을 눌렀을 때 — 결과(점수) + 사에짱 한 마디',scr=>{
+  sky(scr,head('9:41','12월 29일 · 아침','오늘의 밤하늘'),homeSky(3));ui(scr,homeUI);
+  const pop=document.createElement('div');pop.className='pop';
+  const s=svg(60,60);defs(s);rayStar(s,30,30,[300,288,312,296,330,291,305,280,299,310,295,302],17);s.setAttribute('width',56);s.setAttribute('height',56);
+  pop.innerHTML=`<div class="lc"><div id="ps"></div><div><div style="font-size:11px;color:#A9B6C8">12월 27일 (금) 아침 8:12 · 작은곰자리 4번째 별</div>
+    <div style="font-size:15px;font-weight:600">사에 점수 72</div><div style="font-size:12px;color:#A9B6C8">중앙값 298 ms · lapse 1</div></div></div>
+    <div style="margin-top:8px;font-size:12px;border-left:3px solid #5FD3E6;padding-left:8px">사에: 꽤 고른 반응이었어요. 평소 페이스대로 가요.</div>
+    <div style="margin-top:6px;font-size:12px;color:#5FD3E6;text-align:right">근거 보기 ›</div>`;
+  pop.querySelector('#ps').appendChild(s);scr.appendChild(pop)});
+
+phone('dark','측정 직후 — 오늘의 별이 자리에 들어감',scr=>{
+  const s=spaceSvg(100,92,11);rayStar(s,50,24,[290,302,288,310,296,285,300,305,294,299,291,297],13);
+  place(s,drawConst(LIGHT,{filled:6,highlight:5}),30,46,.44);
+  sky(scr,head('9:43','측정 끝 · 유효','오늘의 별'),s);
+  ui(scr,`<div class="s" style="text-align:center">작은곰자리 6번째 자리에 들어갔어요 · 6 / 7</div>
+  <div class="panel"><div style="display:flex;justify-content:space-between"><span>사에 점수</span><b>74</b></div><div class="s">중앙값 296 ms · lapse 0 · 근거 보기 ›</div></div>
+  <div class="panel voice">사에: 꽤 고른 반응이었어요. 평소 페이스대로 가요.</div>`)});
+
+phone('dark','별자리 고르기 — ① 바꿀 것 → ② 모양',scr=>{
+  const s=spaceSvg(100,34,21);place(s,drawConst(LIGHT,{rays:2.4}),36,0,.34);
+  sky(scr,head('9:41','작은곰자리 완성 · 기준 310 ms ±13','다음 별자리'),s);
+  const u=ui(scr,`<div class="step">① 바꿀 것</div>
+   <div class="panel" style="display:flex;justify-content:space-between"><span>30분 일찍 눕기</span><span style="color:#5FD3E6">바꾸기</span></div>
+   <div class="step">② 모양</div>`);
+  const mk=(inner,html,dash)=>{const r=document.createElement('div');r.className='panel lc';if(dash)r.style.borderStyle='dashed';
+    const m=document.createElement('div');m.className='mini space';const v=spaceSvg(100,100,5);inner(v);m.appendChild(v);r.appendChild(m);r.insertAdjacentHTML('beforeend',html);u.appendChild(r)};
+  C.slice(0,5).forEach(c=>mk(v=>place(v,drawConst(c),0,0,1),`<div><b>${c.ko}</b><div class="s">별 ${c.p.length}개</div></div>`));
+  mk(v=>{el('text',{x:50,y:66,fill:TXT,'font-size':46,'text-anchor':'middle'},v).textContent='＋'},`<div><b>직접 만들기</b><div class="s">모양·이름을 직접</div></div>`,true)});
+
+phone('dark','직접 만들기 — 선 자동 켬',scr=>{
+  const s=spaceSvg(100,80,31),g=el('g',{});
+  MINE.p.slice(1).forEach((q,i)=>{const a=MINE.p[i];el('line',{x1:a[0],y1:a[1],x2:q[0],y2:q[1],stroke:'#8ea2bd','stroke-width':.9},g)});
+  MINE.p.forEach(([x,y])=>{el('circle',{cx:x,cy:y,r:4.5,fill:'rgba(95,211,230,.13)'},g);el('circle',{cx:x,cy:y,r:2.4,fill:TXT},g)});
+  place(s,g,4,-4,.92);
+  el('circle',{cx:86,cy:70,r:5,fill:'rgba(255,255,255,.1)',stroke:'#fff','stroke-width':.4},s);
+  el('text',{x:4,y:5,fill:'#A9B6C8','font-size':3.6},s).textContent='별 8개 · 7–20 사이 ✓ · 찍은 순서대로 이어짐';
+  sky(scr,head('9:41','직접 만들기 · 30분 일찍 눕기','하늘에 별을 찍어요'),s);
+  ui(scr,`<div class="tool"><span class="on">별 찍기</span><span>선 잇기</span><span>지우기</span><span class="on">선 자동</span></div>
+   <div class="s">이름</div><div class="field">일찍잠자리</div>
+   <div class="s" style="font-size:11px">모양과 이름은 결과와 무관해요. 별은 이 뒤의 측정으로만 채워져요.</div>
+   <div style="flex:1"></div><div class="btn">이 별자리 그리기 시작</div>`)});
+
+phone('dark','별자리 완성 — 백조자리 · 30분 일찍 눕기',scr=>{
+  const s=spaceSvg(100,62,41);place(s,drawConst(C[0],{rays:2.6}),26,-2,.6);
+  sky(scr,head('9:41','30분 일찍 눕기 · 별 8개','백조자리가 완성됐어요'),s);
+  const u=ui(scr,`<div class="panel"><div class="s" style="margin-bottom:4px">중앙값 반응시간 비교 (ms)</div><div id="cmp"></div>
+    <div class="s">기준: 최근 평소 별 7개 · 중앙값 310 · 흔들림 ±13<br>실험: 백조자리 별 8개 · 중앙값 292 · 차이 −18</div></div>
+   <div class="panel"><b>평소 흔들림보다 크게 달랐어요 — 더 빨랐어요.</b><div class="s">원인이라고 단정할 수는 없어요. lapse 평균 0.4 → 0.2 (참고)</div></div>
+   <div class="panel voice">사에: 결론이 무엇이든 별자리는 똑같이 완성돼요.</div>`);
+  const c=svg(220,46),x=v=>20+(v-270)*(180/70);
+  el('line',{x1:x(270),y1:30,x2:x(340),y2:30,stroke:'#3a4a60','stroke-width':.8},c);
+  [270,290,310,330].forEach(v=>{el('text',{x:x(v),y:44,fill:'#7F90A8','font-size':8,'text-anchor':'middle'},c).textContent=v});
+  el('rect',{x:x(310-13.45),y:16,width:x(310+13.45)-x(310-13.45),height:14,fill:'rgba(127,144,168,.28)',rx:3},c);
+  el('line',{x1:x(310),y1:13,x2:x(310),y2:33,stroke:TXT,'stroke-width':1.5},c);
+  el('text',{x:x(310),y:9,fill:'#A9B6C8','font-size':8,'text-anchor':'middle'},c).textContent='기준 ±흔들림';
+  el('circle',{cx:x(292),cy:23,r:4,fill:STIM},c);
+  el('text',{x:x(292),y:9,fill:STIM,'font-size':8,'text-anchor':'middle'},c).textContent='실험';
+  u.querySelector('#cmp').appendChild(c)});
+
+phone('dark','설정 — 화면 모드',scr=>{
+  const s=spaceSvg(100,30,51);sky(scr,head('9:41','','설정'),s);
+  ui(scr,`<div class="s">화면 모드</div><div class="seg"><span class="on">다크 (기본)</span><span>라이트</span></div>
+   <div class="s" style="font-size:11px">밤하늘은 어느 모드에서든 어두워요. 라이트를 고르면 하늘 밖 배경과 카드가 흰색이 돼요.</div>
+   <div class="s" style="margin-top:6px">알림</div><div class="panel" style="display:flex;justify-content:space-between"><span>하루 한 번</span><span class="s">꺼짐</span></div>
+   <div class="s">수면 데이터</div><div class="panel" style="display:flex;justify-content:space-between"><span>건강 앱에서 읽기</span><span class="s">꺼짐</span></div>`)});
+
+phone('light','라이트 모드를 골랐을 때의 홈',scr=>{sky(scr,head('9:41','12월 29일 · 아침','오늘의 밤하늘'),homeSky());ui(scr,homeUI)});
+
+// ④ 언어 — 휴대폰 세 대, 각 화면은 한 언어만
+const L=[['휴대폰 언어: 한국어','작은곰자리','별 5 / 7 · 기준 별자리','오늘의 별 띄우기'],
+         ['휴대폰 언어: 日本語','こぐま座','星 5 / 7 · 基準の星座','今日の星を灯す'],
+         ['휴대폰 언어: English','Ursa Minor','5 of 7 stars · Baseline','Light today’s star']];
+const lang=document.getElementById('lang');
+L.forEach(([h,n,sub,b])=>{const d=document.createElement('div');d.className='card';
+  d.insertAdjacentHTML('beforeend',`<div class="m" style="margin-bottom:6px">${h}</div>`);
+  const sp=document.createElement('div');sp.className='space';sp.style.cssText='border-radius:14px;padding:10px;color:#E8EEF5';
+  const s=spaceSvg(100,60,77);place(s,drawConst(LIGHT,{filled:5}),22,0,.6);sp.appendChild(s);
+  sp.insertAdjacentHTML('beforeend',`<div style="font-weight:600;margin-top:6px">${n}</div><div style="font-size:12px;color:#A9B6C8">${sub}</div><div style="margin-top:8px;background:#5FD3E6;color:#06222a;border-radius:10px;text-align:center;padding:6px;font-weight:600;font-size:13px">${b}</div>`);
+  d.appendChild(sp);lang.appendChild(d)});
+</script>
+</body>
+</html>
