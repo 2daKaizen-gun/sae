@@ -25,7 +25,7 @@ let package = Package(
         .target(name: "SaeVoice", dependencies: ["SaeTiming"]),
         .testTarget(name: "SaeVoiceTests", dependencies: ["SaeVoice", "SaeTiming"]),
         // 밤하늘의 모양(별·별자리) — SaeVoice와 같은 표현 계층이다. SaeTiming을 읽기만 한다(ROADMAP §3-3).
-        .target(name: "SaeSky", dependencies: ["SaeTiming"]),
+        .target(name: "SaeSky", dependencies: ["SaeTiming"], resources: [.process("Resources")]),
         .testTarget(name: "SaeSkyTests", dependencies: ["SaeSky"]),
     ]
 )
