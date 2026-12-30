@@ -167,7 +167,7 @@ struct ResultView: View {
                     Text(String(
                         format: String(localized: "hrv.value"),
                         sample.sdnnMs,
-                        sample.measuredAt.formatted(date: .abbreviated, time: .shortened)
+                        sample.measuredAt.shown(date: .abbreviated, time: .shortened)
                     ))
                     .font(SaeTheme.Typography.metric)
                 }

@@ -79,17 +79,17 @@ open Sae.xcodeproj          # iPhone 시뮬레이터에서 "Sae" 스킴을 실�
 **테스트** — 세 묶음이 있고, 모두 [CI](.github/workflows/tests.yml)가 풀 리퀘스트마다 돌립니다.
 
 ```sh
-cd SaeTiming && swift test  # 측정 코어 + 캐릭터 계층, 121개, 시뮬레이터 필요 없음
+cd SaeTiming && swift test  # 측정 코어 + 캐릭터·밤하늘 계층, 143개, 시뮬레이터 필요 없음
 
 xcodebuild test -project Sae.xcodeproj -scheme Sae \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # 앱 계층(26) + UI 테스트(23)
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro'   # 앱 계층(29) + UI 테스트(24)
 ```
 
 | 묶음 | 실행 | 증명하는 것 |
 |------|------|------------|
-| `SaeTiming/Tests` (`SaeTimingTests`, `SaeVoiceTests`) | `swift test` · **PR과 `main` 푸시마다 CI** | 반응시간 계산과 분류, ISI 일정, 자극 일정, 시계 계약, 세션 유효성, 점수의 모든 기준점과 문서에 실은 계산 예시, 추이 데이터, 심박 변이도 선택, 합성 신호로 한 손떨림 분석, 사에짱의 대사 선택, v2 실험 판정(연습 별·기준·세 가지 결론과 문서의 계산 예시) |
-| `SaeTests` | `xcodebuild test`(iOS 시뮬레이터) · **PR과 `main` 푸시마다 CI**(러너의 최신 Xcode 26) | 기기 저장소에 들어가는 것: 유효한 세션은 원래 시행과 그날 점수를 저장하고 무효 세션은 점수를 저장하지 않음, 하루 점수 하나(그날 마지막 유효 세션, 나중의 무효 세션은 아무것도 지우지 않음), 첫 측정의 판정, 전체 삭제 뒤 아무것도 남지 않음, 추이의 오디오 그래프 데이터, 자극 패드 높이 규칙, 모든 문자열이 세 언어로 같은 서식 지정자와 함께 있음 |
-| `SaeUITests` | 같은 명령(XCUITest) · **CI** | **유효한 세션 전체** — 안내 → 실제 테스트(UI 테스트가 자극이 보일 때 탭) → 점수가 나온 결과 → 홈의 오늘 점수. 첫 실행 흐름, 데이터 삭제(취소하면 그대로, 확인하면 삭제), 테스트 화면을 포함한 모든 사용자 화면의 애플 접근성 점검(라이트·다크, 가장 큰 글자 크기). 예외는 하나로, 코드에 이유를 적었습니다: 시스템이 크기를 정하는 '완료' 바 버튼. |
+| `SaeTiming/Tests` (`SaeTimingTests`, `SaeVoiceTests`, `SaeSkyTests`) | `swift test` · **PR과 `main` 푸시마다 CI** | 반응시간 계산과 분류, ISI 일정, 자극 일정, 시계 계약, 세션 유효성, 점수의 모든 기준점과 문서에 실은 계산 예시, 추이 데이터, 심박 변이도 선택, 합성 신호로 한 손떨림 분석, 사에짱의 대사 선택, v2 실험 판정(연습 별·기준·세 가지 결론과 문서의 계산 예시), v2 별 모양(속도가 드러나지 않음, 무응답은 빈 자리)과 별자리 카탈로그의 모든 항목 |
+| `SaeTests` | `xcodebuild test`(iOS 시뮬레이터) · **PR과 `main` 푸시마다 CI**(러너의 최신 Xcode 26) | 기기 저장소에 들어가는 것: 유효한 세션은 원래 시행과 그날 점수를 저장하고 무효 세션은 점수를 저장하지 않음, 하루 점수 하나(그날 마지막 유효 세션, 나중의 무효 세션은 아무것도 지우지 않음), 첫 측정의 판정, 전체 삭제 뒤 아무것도 남지 않음, 추이의 오디오 그래프 데이터, 자극 패드 높이 규칙, 모든 문자열이 세 언어로 같은 서식 지정자와 함께 있음, 모든 별자리의 이름이 세 언어로 있음, 날짜가 화면의 언어를 따름 |
+| `SaeUITests` | 같은 명령(XCUITest) · **CI** | **유효한 세션 전체** — 안내 → 실제 테스트(UI 테스트가 자극이 보일 때 탭) → 점수가 나온 결과 → 홈의 오늘 점수. 첫 실행 흐름, 지원하지 않는 언어의 휴대폰에서 문구와 날짜가 한국어로 나옴, 데이터 삭제(취소하면 그대로, 확인하면 삭제), 테스트 화면을 포함한 모든 사용자 화면의 애플 접근성 점검(라이트·다크, 가장 큰 글자 크기). 예외는 하나로, 코드에 이유를 적었습니다: 시스템이 크기를 정하는 '완료' 바 버튼. |
 
 `xcode-select`가 Xcode가 아니라 Command Line Tools를 가리키면 명령 앞에 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`를 붙이세요.
 
@@ -99,6 +99,7 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 |------|------|
 | `SaeTiming/Sources/SaeTiming` | **측정 코어** — 반응시간 계산, 시행 분류, ISI 일정, 자극 일정, 시계 계약, 세션 요약과 유효성, 사에 점수, 추이 데이터, 심박 변이도 표본 선택, 손떨림 분석. UIKit/SwiftUI를 쓰지 않습니다. |
 | `SaeTiming/Sources/SaeVoice` | **캐릭터 계층** — 사에짱의 대사를 고릅니다. `SaeTiming`을 읽기만 하고, `SaeTiming`은 이 계층을 모릅니다. |
+| `SaeTiming/Sources/SaeSky` | **밤하늘 계층**(v2) — 반응 12개로 별 모양을 만들고, 별자리 카탈로그를 읽고 검사합니다. 아직 화면에는 쓰지 않습니다. |
 | `Sae/` | iOS 앱: 실행 중 타이밍(`PVTSessionRunner`, `TouchCatcher`, `StimulusPad`), SwiftData 모델, HealthKit 읽기, 화면, `DesignSystem/`, String Catalog, 개인정보 매니페스트. |
 | `docs/` | 설계 문서(한국어): 콘셉트, 타이밍 엔진, 점수 알고리즘, 캐릭터 말투, 데이터 모델. |
 | `tools/` | `make-app-icon.swift` — 앱 아이콘을 다시 만듭니다. |
@@ -145,7 +146,7 @@ xcodebuild test -project Sae.xcodeproj -scheme Sae \
 心拍変動（HealthKit）と手のふるえ（CoreMotion）は参考として表示するだけで、スコアには入れていません。データは端末の中だけに保存します。
 
 **技術**：SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
-テスト：コア 121 / アプリ 26 / UI 23（アクセシビリティ監査をライト・ダーク・最大文字サイズで実行）。プルリクエストごとに CI で実行します。
+テスト：コア 143 / アプリ 29 / UI 24（アクセシビリティ監査をライト・ダーク・最大文字サイズで実行）。プルリクエストごとに CI で実行します。
 
 **状態**：v1.0 は完成しています。いまは v2「自分だけの夜空」を開発中です（有効な測定ひとつが星ひとつ、自分で選んだ実験ひとつが星座ひとつになります）。計画は [`docs/ROADMAP.md`](docs/ROADMAP.md)（韓国語）にあります。
 実機の iPhone を持っていないため、実機での検証はしていません（シミュレータのみ）。表示・タッチの遅延補正もしていません。
@@ -165,7 +166,7 @@ The score comes from the PVT results only, and every part of it can be traced ba
 HRV (HealthKit) and hand tremor (CoreMotion) are shown for reference only and are not in the score. Everything stays on the device.
 
 **Stack**: SwiftUI · SwiftData · Swift Charts · HealthKit · CoreMotion · String Catalog
-Tests: core 121 / app 26 / UI 23 (the accessibility audit runs in light, dark and at the largest text size), run in CI on every pull request.
+Tests: core 143 / app 29 / UI 24 (the accessibility audit runs in light, dark and at the largest text size), run in CI on every pull request.
 
 **Status**: v1.0 is finished. v2, "my own night sky", is in development: every valid measurement becomes a star, and every experiment you choose becomes a constellation. The plan is in [`docs/ROADMAP.md`](docs/ROADMAP.md) (in Korean).
 I don't have an iPhone, so it is not verified on a real device (simulator only), and display/touch latency is not calibrated.

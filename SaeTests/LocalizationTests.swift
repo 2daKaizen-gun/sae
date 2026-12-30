@@ -1,4 +1,5 @@
 import Foundation
+import SaeSky
 import Testing
 @testable import Sae
 
@@ -31,11 +32,39 @@ struct LocalizationTests {
         }
     }
 
+    /// 기본 언어는 한국어(ROADMAP §3-3). 휴대폰 언어가 셋 중 하나도 아닐 때 실제로 한국어가 나오는지는
+    /// 앱을 띄워 봐야 알 수 있어 UI 테스트(`testUnsupportedLanguageShowsKorean`)가 확인한다.
+    @Test func koreanIsTheDevelopmentLanguage() {
+        #expect(Bundle.main.developmentLocalization == "ko")
+    }
+
+    /// 날짜는 문구와 같은 언어로 — 지원하는 언어면 기기 로케일 그대로, 아니면 언어만 바꾸고 지역은 둔다.
+    @Test func datesFollowTheLanguageOnScreen() {
+        let japanese = Locale(identifier: "ja_JP")
+        #expect(AppLocale.locale(device: japanese, shownLanguage: "ja") == japanese)
+
+        let french = AppLocale.locale(device: Locale(identifier: "fr_FR"), shownLanguage: "ko")
+        #expect(french.language.languageCode == .korean)
+        #expect(french.region == .france)
+        let style = Date.FormatStyle(locale: french, timeZone: .gmt).weekday(.wide)
+        #expect(Date(timeIntervalSince1970: 0).formatted(style) == "목요일")
+    }
+
     @Test(arguments: tables)
     func noTranslationIsEmpty(table: String) {
         for language in Self.languages {
             let empty = Self.strings(table, language).filter { $0.value.trimmingCharacters(in: .whitespaces).isEmpty }
             #expect(empty.isEmpty, "\(table)/\(language): 빈 번역 \(empty.keys.sorted())")
+        }
+    }
+
+    /// 카탈로그의 별자리마다 세 언어 이름이 있다 — 키로만 연결되어 있어, 이름을 빠뜨리면 화면에 키가 그대로 나온다.
+    @Test func everyConstellationHasANameInAllThreeLanguages() {
+        for language in Self.languages {
+            let names = Self.strings("Localizable", language)
+            for entry in ConstellationCatalog.all {
+                #expect(names[entry.nameKey] != nil, "\(language): \(entry.nameKey)")
+            }
         }
     }
 

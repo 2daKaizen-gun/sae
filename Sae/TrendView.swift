@@ -151,7 +151,7 @@ struct TrendView: View {
     @ViewBuilder
     private func selectionDetail(_ days: [TrendDay<DailyScore>]) -> some View {
         if let selectedDay, let day = days.first(where: { $0.day == selectedDay }) {
-            let date = day.day.formatted(date: .abbreviated, time: .omitted)
+            let date = day.day.shown(date: .abbreviated, time: .omitted)
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
                 if let entry = day.entry {
                     Text(String(format: String(localized: "trend.day_score"), date, entry.score))

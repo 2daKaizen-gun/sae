@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		000000000000000000000012 /* SaeTiming in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000011 /* SaeTiming */; };
 		000000000000000000000013 /* SaeVoice in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000014 /* SaeVoice */; };
+		000000000000000000000016 /* SaeSky in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000015 /* SaeSky */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +48,7 @@
 			files = (
 				000000000000000000000012 /* SaeTiming in Frameworks */,
 				000000000000000000000013 /* SaeVoice in Frameworks */,
+				000000000000000000000016 /* SaeSky in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,6 +111,7 @@
 			packageProductDependencies = (
 				000000000000000000000011 /* SaeTiming */,
 				000000000000000000000014 /* SaeVoice */,
+				000000000000000000000015 /* SaeSky */,
 			);
 			productName = Sae;
 			productReference = 000000000000000000000005 /* Sae.app */;
@@ -180,7 +183,7 @@
 				};
 			};
 			buildConfigurationList = 00000000000000000000000A /* Build configuration list for PBXProject "Sae" */;
-			developmentRegion = en;
+			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
@@ -564,6 +567,10 @@
 		000000000000000000000014 /* SaeVoice */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SaeVoice;
+		};
+		000000000000000000000015 /* SaeSky */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SaeSky;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
