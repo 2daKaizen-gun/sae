@@ -1,4 +1,5 @@
 import Foundation
+import SaeSky
 import Testing
 @testable import Sae
 
@@ -54,6 +55,16 @@ struct LocalizationTests {
         for language in Self.languages {
             let empty = Self.strings(table, language).filter { $0.value.trimmingCharacters(in: .whitespaces).isEmpty }
             #expect(empty.isEmpty, "\(table)/\(language): 빈 번역 \(empty.keys.sorted())")
+        }
+    }
+
+    /// 카탈로그의 별자리마다 세 언어 이름이 있다 — 키로만 연결되어 있어, 이름을 빠뜨리면 화면에 키가 그대로 나온다.
+    @Test func everyConstellationHasANameInAllThreeLanguages() {
+        for language in Self.languages {
+            let names = Self.strings("Localizable", language)
+            for entry in ConstellationCatalog.all {
+                #expect(names[entry.nameKey] != nil, "\(language): \(entry.nameKey)")
+            }
         }
     }
 

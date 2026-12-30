@@ -47,6 +47,167 @@
         }
       }
     },
+    "constellation.cygnus": {
+      "comment": "Name of a constellation in the catalogue (Cygnus).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cygnus"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はくちょう座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백조자리"
+          }
+        }
+      }
+    },
+    "constellation.gemini": {
+      "comment": "Name of a constellation in the catalogue (Gemini).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふたご座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쌍둥이자리"
+          }
+        }
+      }
+    },
+    "constellation.leo": {
+      "comment": "Name of a constellation in the catalogue (Leo).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "しし座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사자자리"
+          }
+        }
+      }
+    },
+    "constellation.orion": {
+      "comment": "Name of a constellation in the catalogue (Orion).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orion"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オリオン座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오리온자리"
+          }
+        }
+      }
+    },
+    "constellation.scorpius": {
+      "comment": "Name of a constellation in the catalogue (Scorpius).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorpius"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "さそり座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전갈자리"
+          }
+        }
+      }
+    },
+    "constellation.ursa-major": {
+      "comment": "Name of a constellation in the catalogue (Ursa Major).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ursa Major"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おおぐま座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "큰곰자리"
+          }
+        }
+      }
+    },
+    "constellation.ursa-minor": {
+      "comment": "Name of a constellation in the catalogue (Ursa Minor).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ursa Minor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こぐま座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작은곰자리"
+          }
+        }
+      }
+    },
     "data.confirm_cancel": {
       "comment": "Cancel button in the delete confirmation.",
       "localizations": {
