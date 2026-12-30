@@ -15,6 +15,7 @@ let package = Package(
     products: [
         .library(name: "SaeTiming", targets: ["SaeTiming"]),
         .library(name: "SaeVoice", targets: ["SaeVoice"]),
+        .library(name: "SaeSky", targets: ["SaeSky"]),
     ],
     targets: [
         .target(name: "SaeTiming"),
@@ -23,5 +24,8 @@ let package = Package(
         // SaeTiming을 읽기만 하고, SaeTiming은 SaeVoice를 모른다(character-voice §1).
         .target(name: "SaeVoice", dependencies: ["SaeTiming"]),
         .testTarget(name: "SaeVoiceTests", dependencies: ["SaeVoice", "SaeTiming"]),
+        // 밤하늘의 모양(별·별자리) — SaeVoice와 같은 표현 계층이다. SaeTiming을 읽기만 한다(ROADMAP §3-3).
+        .target(name: "SaeSky", dependencies: ["SaeTiming"]),
+        .testTarget(name: "SaeSkyTests", dependencies: ["SaeSky"]),
     ]
 )
