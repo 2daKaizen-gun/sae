@@ -31,6 +31,24 @@ struct LocalizationTests {
         }
     }
 
+    /// 기본 언어는 한국어(ROADMAP §3-3). 휴대폰 언어가 셋 중 하나도 아닐 때 실제로 한국어가 나오는지는
+    /// 앱을 띄워 봐야 알 수 있어 UI 테스트(`testUnsupportedLanguageShowsKorean`)가 확인한다.
+    @Test func koreanIsTheDevelopmentLanguage() {
+        #expect(Bundle.main.developmentLocalization == "ko")
+    }
+
+    /// 날짜는 문구와 같은 언어로 — 지원하는 언어면 기기 로케일 그대로, 아니면 언어만 바꾸고 지역은 둔다.
+    @Test func datesFollowTheLanguageOnScreen() {
+        let japanese = Locale(identifier: "ja_JP")
+        #expect(AppLocale.locale(device: japanese, shownLanguage: "ja") == japanese)
+
+        let french = AppLocale.locale(device: Locale(identifier: "fr_FR"), shownLanguage: "ko")
+        #expect(french.language.languageCode == .korean)
+        #expect(french.region == .france)
+        let style = Date.FormatStyle(locale: french, timeZone: .gmt).weekday(.wide)
+        #expect(Date(timeIntervalSince1970: 0).formatted(style) == "목요일")
+    }
+
     @Test(arguments: tables)
     func noTranslationIsEmpty(table: String) {
         for language in Self.languages {

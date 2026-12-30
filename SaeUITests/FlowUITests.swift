@@ -43,4 +43,15 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(again.buttons["Measure"].waitForExistence(timeout: 5))
         XCTAssertFalse(again.buttons["Get started"].exists)
     }
+
+    /// 지원하지 않는 언어의 휴대폰 — 문구도 날짜도 한국어로 나온다(한 화면에 한 언어).
+    func testUnsupportedLanguageShowsKorean() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(fr-FR)", "-AppleLocale", "fr_FR", "-homeDemo"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["측정하기"].waitForExistence(timeout: 5), "문구는 한국어")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '요일'")).firstMatch.exists,
+                      "날짜도 한국어")
+    }
 }

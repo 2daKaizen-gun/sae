@@ -12,7 +12,7 @@ struct TrendChartDescriptor: AXChartDescriptorRepresentable {
 
     func makeChartDescriptor() -> AXChartDescriptor {
         let scored = days.compactMap { day in day.entry.map { (day.day, $0.score) } }
-        let dateLabels = scored.map { $0.0.formatted(date: .abbreviated, time: .omitted) }
+        let dateLabels = scored.map { $0.0.shown(date: .abbreviated, time: .omitted) }
 
         let xAxis = AXCategoricalDataAxisDescriptor(
             title: String(localized: "trend.axis_day"),

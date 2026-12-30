@@ -180,7 +180,7 @@
 				};
 			};
 			buildConfigurationList = 00000000000000000000000A /* Build configuration list for PBXProject "Sae" */;
-			developmentRegion = en;
+			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,

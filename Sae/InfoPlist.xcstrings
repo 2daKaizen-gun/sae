@@ -1,5 +1,5 @@
 {
-  "sourceLanguage": "en",
+  "sourceLanguage": "ko",
   "strings": {
     "NSHealthShareUsageDescription": {
       "comment": "System permission prompt: why the app reads heart rate variability (SDNN) from Health. Read-only, on device, not part of the score.",
