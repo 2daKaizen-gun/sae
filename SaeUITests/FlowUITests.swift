@@ -16,6 +16,29 @@ final class FlowUITests: XCTestCase {
         return app
     }
 
+    /// 홈의 톱니바퀴로 설정 시트를 연 앱.
+    static func openSettings(_ arguments: [String] = []) -> XCUIApplication {
+        let app = launch(arguments)
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5), "홈의 설정 버튼")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "설정 시트")
+        return app
+    }
+
+    /// 화면 모드 — 다크가 기본이고, 라이트를 고르면 그 줄이 선택되며 다시 켜도 남는다.
+    func testAppearanceIsDarkUntilLightIsChosen() {
+        let app = Self.openSettings(["-homeDemo", "-resetAppearance"])
+        XCTAssertTrue(app.buttons["Dark (default)"].isSelected)
+        app.buttons["Light"].tap()
+        XCTAssertTrue(app.buttons["Light"].isSelected)
+        XCTAssertFalse(app.buttons["Dark (default)"].isSelected)
+        app.terminate()
+
+        let again = Self.openSettings(["-homeDemo"])
+        XCTAssertTrue(again.buttons["Light"].isSelected, "고른 값이 남는다")
+        again.buttons["Dark (default)"].tap()
+    }
+
     /// 첫 실행: 온보딩 → 시작하기 → 홈 → 측정하기 → 안내 화면.
     func testFirstRunOnboardingLeadsToTheInstructions() {
         let app = Self.launch(["-resetOnboarding"])

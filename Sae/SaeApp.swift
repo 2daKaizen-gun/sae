@@ -6,9 +6,13 @@ import SwiftData
 /// 측정 원자료는 **온디바이스 SwiftData**에만 쌓인다. 서버·계정·동기화는 없다(제3조).
 @main
 struct SaeApp: App {
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.dark
+
     var body: some Scene {
         WindowGroup {
-            root.environment(\.locale, AppLocale.shown)
+            root
+                .environment(\.locale, AppLocale.shown)
+                .onChange(of: appearance, initial: true) { _, chosen in chosen.applyToWindows() }
         }
         // trial은 세션과의 관계로 함께 담기지만, `DailyScore`·`HRVReading`·`TremorReading`은 세션에서 역참조가
         // 없어 스키마에 직접 넣어야 한다(data-model).

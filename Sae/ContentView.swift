@@ -8,7 +8,6 @@ enum Route: Hashable {
     case trend
     case testIntro
     case test
-    case data
 }
 
 /// 홈 — 오늘의 冴え度(또는 아직 재지 않았다는 사실)와, 측정·추이로 가는 입구.
@@ -22,6 +21,7 @@ struct ContentView: View {
     @State private var path: [Route] = []
     /// 첫 실행 안내를 마쳤는가. 한 번 보면 다시 뜨지 않는다.
     @AppStorage("onboarding.completed") private var onboardingCompleted = false
+    @State private var isShowingSettings = false
     #if DEBUG
     /// `-resultDemo`로 띄우는 결과 화면(DemoData).
     @State private var isShowingDemoResult = false
@@ -53,16 +53,25 @@ struct ContentView: View {
             .toolbarBackground(SaeTheme.Night.ground, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { isShowingSettings = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .tint(SaeTheme.Night.text)
+                    .accessibilityLabel(Text("settings.open"))
+                }
+            }
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .timingLab: TimingLabView()
                 case .trend: TrendView()
                 case .testIntro: TestIntroView(onStart: { path.append(.test) })
                 case .test: TestView(onDone: { path = [] })
-                case .data: DataView()
                 }
             }
         }
+        .sheet(isPresented: $isShowingSettings) { SettingsView() }
         // 첫 실행에만 뜬다. 개발용 자동 진입 인자로 띄운 실행에서는 가리지 않는다(시뮬 자동화).
         .fullScreenCover(isPresented: Binding(
             get: { !onboardingCompleted && !Self.isDevLaunch },
@@ -74,6 +83,10 @@ struct ContentView: View {
             #if DEBUG
             // `-resetOnboarding`: 첫 실행 안내를 다시 보이게 한다.
             if CommandLine.arguments.contains("-resetOnboarding") { onboardingCompleted = false }
+            // `-resetAppearance`: 화면 모드를 기본(다크)으로 되돌린다.
+            if CommandLine.arguments.contains("-resetAppearance") {
+                UserDefaults.standard.removeObject(forKey: Appearance.storageKey)
+            }
             // 개발 확인용 실행 인자(시뮬 자동화). `-autolab`: 타이밍 랩에 바로 진입.
             if CommandLine.arguments.contains("-autolab") { path = [.timingLab] }
             // `-autotest`: 사용자용 테스트 화면에 바로 진입.
@@ -159,7 +172,7 @@ struct ContentView: View {
         }
     }
 
-    /// 본문 — 최근 7일, 추이·데이터로 가는 입구.
+    /// 본문 — 최근 7일, 추이로 가는 입구.
     private var weekSection: some View {
         VStack(alignment: .leading, spacing: SaeTheme.Spacing.m) {
             // 접근성 글자 크기에서는 제목과 추이 링크를 세로로 — 가로로 두면 글자가 잘린다(MetricRow와 같은 규칙).
@@ -176,14 +189,6 @@ struct ContentView: View {
             WeekDots(scores: scores)
 
             NoticeText(text: Text("home.week_gap"))
-
-            // 이 기기에 저장된 기록 보기·지우기(제3조).
-            NavigationLink(value: Route.data) {
-                Text("data.link")
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .font(.footnote)
 
             #if DEBUG
             if !Self.hidesLabLink {

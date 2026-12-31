@@ -7,8 +7,7 @@ final class DataDeletionUITests: XCTestCase {
     }
 
     private func openDataScreen() -> XCUIApplication {
-        let app = FlowUITests.launch(["-homeDemo"])
-        XCTAssertTrue(app.buttons["Data on this device"].waitForExistence(timeout: 5))
+        let app = FlowUITests.openSettings(["-homeDemo"])
         app.buttons["Data on this device"].tap()
         XCTAssertTrue(app.navigationBars["Data on this device"].waitForExistence(timeout: 5))
         return app
