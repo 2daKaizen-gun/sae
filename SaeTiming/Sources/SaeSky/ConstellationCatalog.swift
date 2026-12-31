@@ -41,6 +41,14 @@ public enum ConstellationCatalog {
         }
     }()
 
+    /// 첫 별자리(기준 별자리). 카탈로그에 하나뿐이다(테스트가 확인한다).
+    public static let baseline: CatalogConstellation = {
+        guard let entry = all.first(where: { $0.role == .baseline }) else {
+            fatalError("constellations.json: no baseline")
+        }
+        return entry
+    }()
+
     /// 새 실험에서 고를 수 있는 별자리.
     public static var offered: [CatalogConstellation] {
         all.filter { $0.role == .recommended && $0.isOffered }

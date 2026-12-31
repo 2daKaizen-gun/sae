@@ -16,18 +16,64 @@ final class FlowUITests: XCTestCase {
         return app
     }
 
-    /// 첫 실행: 온보딩 → 시작하기 → 홈 → 측정하기 → 안내 화면.
+    /// 홈의 톱니바퀴로 설정 시트를 연 앱.
+    static func openSettings(_ arguments: [String] = []) -> XCUIApplication {
+        let app = launch(arguments)
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5), "홈의 설정 버튼")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "설정 시트")
+        return app
+    }
+
+    /// 화면 모드 — 다크가 기본이고, 라이트를 고르면 그 줄이 선택되며 다시 켜도 남는다.
+    func testAppearanceIsDarkUntilLightIsChosen() {
+        let app = Self.openSettings(["-homeDemo", "-resetAppearance"])
+        XCTAssertTrue(app.buttons["Dark (default)"].isSelected)
+        app.buttons["Light"].tap()
+        XCTAssertTrue(app.buttons["Light"].isSelected)
+        XCTAssertFalse(app.buttons["Dark (default)"].isSelected)
+        app.terminate()
+
+        let again = Self.openSettings(["-homeDemo"])
+        XCTAssertTrue(again.buttons["Light"].isSelected, "고른 값이 남는다")
+        again.buttons["Dark (default)"].tap()
+    }
+
+    /// 별을 누르면 그날의 결과 — 홈에는 점수가 없고, 카드와 그 안의 근거에만 있다.
+    func testTappingAStarShowsThatDaysResult() {
+        let app = Self.launch(["-homeDemo"])
+        let score = app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Sae score [0-9]+'")).firstMatch
+        let star = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'star 4 of Ursa Minor'")).firstMatch
+        XCTAssertTrue(star.waitForExistence(timeout: 5), "작은곰자리의 4번째 별")
+        XCTAssertFalse(score.exists, "홈에는 점수가 없다")
+
+        star.tap()
+        XCTAssertTrue(score.waitForExistence(timeout: 5), "카드의 점수")
+        XCTAssertTrue(app.staticTexts["star 4 of Ursa Minor"].exists, "어느 별인지")
+        XCTAssertTrue(app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'that time'")).firstMatch.exists, "지난 측정의 말")
+
+        app.buttons["See the evidence"].tap()
+        XCTAssertTrue(app.navigationBars["Result"].waitForExistence(timeout: 5), "결과 화면")
+        XCTAssertFalse(app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'hand tremor'")).firstMatch.exists, "지금 재는 참고 지표는 없다")
+        app.navigationBars["Result"].buttons.firstMatch.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(star.waitForExistence(timeout: 5))
+    }
+
+    /// 첫 실행: 온보딩 → 시작하기 → 홈 → 오늘의 별 띄우기 → 안내 화면.
     func testFirstRunOnboardingLeadsToTheInstructions() {
         let app = Self.launch(["-resetOnboarding"])
 
         XCTAssertTrue(app.staticTexts["What it is not"].waitForExistence(timeout: 5), "온보딩이 한계를 먼저 말한다")
         app.buttons["Get started"].tap()
 
-        let measure = app.buttons["Measure"]
+        let measure = app.buttons["Light today's star"]
         XCTAssertTrue(measure.waitForExistence(timeout: 5), "온보딩을 닫으면 홈")
         measure.tap()
 
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), "측정하기는 안내 화면을 연다")
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), "오늘의 별 띄우기는 안내 화면을 연다")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '12 rounds'")).firstMatch.exists,
                       "안내의 trial 수는 코드 값(12)")
     }
@@ -40,7 +86,7 @@ final class FlowUITests: XCTestCase {
         first.terminate()
 
         let again = Self.launch()
-        XCTAssertTrue(again.buttons["Measure"].waitForExistence(timeout: 5))
+        XCTAssertTrue(again.buttons["Light today's star"].waitForExistence(timeout: 5))
         XCTAssertFalse(again.buttons["Get started"].exists)
     }
 
@@ -50,7 +96,7 @@ final class FlowUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(fr-FR)", "-AppleLocale", "fr_FR", "-homeDemo"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["측정하기"].waitForExistence(timeout: 5), "문구는 한국어")
+        XCTAssertTrue(app.buttons["오늘의 별 띄우기"].waitForExistence(timeout: 5), "문구는 한국어")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '요일'")).firstMatch.exists,
                       "날짜도 한국어")
     }

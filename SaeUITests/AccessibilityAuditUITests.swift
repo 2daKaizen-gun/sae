@@ -8,25 +8,14 @@ import XCTest
 final class AccessibilityAuditUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
-        // 시뮬레이터에 남은 설정과 상관없이 라이트에서 시작한다. 다크 점검은 아래에서 따로 켠다.
-        Self.setAppearance(.light)
     }
 
-    override func tearDown() {
-        Self.setAppearance(.light)
-        super.tearDown()
-    }
+    /// 화면 모드는 기기 설정이 아니라 앱 설정이 정한다. 저장된 값과 상관없이 인자로 고정한다.
+    private static let light = ["-appearance", "light"]
+    private static let dark = ["-appearance", "dark"]
 
-    /// 기기 외관을 바꾸고, 실제로 바뀌었으면 전환이 끝날 때까지 잠깐 기다린다. 전환 중에 앱을 띄우면 두 외관이 섞인
-    /// 화면이 점검돼 대비 실패가 나온 적이 있다(다크 점검 바로 다음의 라이트 온보딩 "Get started").
-    private static func setAppearance(_ appearance: XCUIDevice.Appearance) {
-        guard XCUIDevice.shared.appearance != appearance else { return }
-        XCUIDevice.shared.appearance = appearance
-        Thread.sleep(forTimeInterval: 2)
-    }
-
-    private func audit(_ arguments: [String], waitFor element: (XCUIApplication) -> XCUIElement) throws {
-        let app = FlowUITests.launch(arguments)
+    private func audit(_ arguments: [String], appearance: [String] = light, waitFor element: (XCUIApplication) -> XCUIElement) throws {
+        let app = FlowUITests.launch(arguments + appearance)
         XCTAssertTrue(element(app).waitForExistence(timeout: 5), "점검할 화면이 떴다")
         try app.performAccessibilityAudit { issue in
             // 유일한 예외 — 내비게이션 바의 시스템 버튼(결과 시트의 "완료")에 대한 Dynamic Type 경고.
@@ -46,9 +35,35 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-resetOnboarding"]) { $0.buttons["Get started"] }
     }
 
-    func testHomeWithTodaysScore() throws {
-        try audit(["-homeDemo"]) { $0.buttons["Measure"] }
+    func testHome() throws {
+        try audit(["-homeDemo"]) { $0.buttons["Light today's star"] }
     }
+
+    /// 별 카드 — 반쪽 높이로 뜨는 시트라 두 번 점검한다.
+    ///
+    /// 부분 높이의 시트에서는 내용이 다 들어가도(620pt로 확인) 안의 모든 글자가 "잘림"으로 보고된다. 같은 내용을 끝까지
+    /// 올리면 통과한다. 글자 크기 점검은 글자를 키워 보므로 카드가 스스로 끝까지 올라간다. 그래서 반쪽에서는 이 둘을 빼고,
+    /// 끝까지 올린 뒤에는 **모든 항목**을 본다.
+    private func auditStarCard(_ appearance: [String]) throws {
+        let app = FlowUITests.launch(["-starDemo"] + appearance)
+        XCTAssertTrue(app.buttons["See the evidence"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1) // 다 올라온 뒤에
+        let report: (XCUIAccessibilityAuditIssue) -> Bool = { issue in
+            XCTFail("Audit: \(issue.compactDescription) — '\(issue.element?.label ?? "-")'")
+            return true
+        }
+        try app.performAccessibilityAudit(for: .all.subtracting([.textClipped, .dynamicType]), report)
+
+        let done = app.buttons["Done"]
+        XCTAssertGreaterThan(done.frame.minY, app.frame.height * 0.3, "반쪽 높이에서 시작한다")
+        app.staticTexts["star 5 of Ursa Minor"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(done.frame.minY, app.frame.height * 0.2, "시트를 끝까지 올렸다")
+        try app.performAccessibilityAudit(report)
+    }
+
+    func testStarCard() throws { try auditStarCard(Self.light) }
 
     func testInstructions() throws {
         try audit(["-autointro"]) { $0.buttons["Start"] }
@@ -78,8 +93,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     func testDataScreen() throws {
-        let app = FlowUITests.launch(["-homeDemo"])
-        XCTAssertTrue(app.buttons["Data on this device"].waitForExistence(timeout: 5))
+        let app = FlowUITests.openSettings(["-homeDemo"] + Self.light)
         app.buttons["Data on this device"].tap()
         XCTAssertTrue(app.buttons["Delete all measurement records"].waitForExistence(timeout: 5))
         try app.performAccessibilityAudit { issue in
@@ -88,13 +102,33 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
+    private func auditSettings(_ arguments: [String]) throws {
+        let app = FlowUITests.openSettings(["-homeDemo"] + arguments)
+        try app.performAccessibilityAudit { issue in
+            // `audit`와 같은 예외 — 시스템이 크기를 정하는 바 버튼.
+            if issue.auditType == .dynamicType, let label = issue.element?.label,
+               app.navigationBars.buttons[label].exists {
+                return true
+            }
+            XCTFail("Audit: \(issue.compactDescription) — '\(issue.element?.label ?? "-")'")
+            return true
+        }
+    }
+
+    func testSettings() throws { try auditSettings(Self.light) }
+    func testSettingsInDark() throws { try auditSettings(Self.dark) }
+
     // MARK: 가장 큰 접근성 글자 크기(AX5)에서 같은 점검
 
     /// UIKit가 읽는 기본 설정 키로 앱의 글자 크기를 AX5로 띄운다(시스템 설정은 건드리지 않는다).
     private let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
     func testHomeAtTheLargestTextSize() throws {
-        try audit(["-homeDemo"] + largestText) { $0.buttons["Measure"] }
+        try audit(["-homeDemo"] + largestText) { $0.buttons["Light today's star"] }
+    }
+
+    func testStarCardAtTheLargestTextSize() throws {
+        try audit(["-starDemo"] + largestText) { $0.buttons["Done"] }
     }
 
     func testInstructionsAtTheLargestTextSize() throws {
@@ -111,11 +145,9 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     // MARK: 다크 모드에서 같은 점검
 
-    /// 다크 모드에서만 드러나는 대비 문제가 있다(#35에서는 반대로 라이트에서만 걸린 문제가 있었다). 기기 설정을 다크로 바꿔
-    /// 점검하고, `tearDown`이 라이트로 되돌린다.
+    /// 한쪽 모드에서만 드러나는 대비 문제가 있다(#35에서는 라이트에서만 걸린 문제가 있었다). 그래서 둘 다 점검한다.
     private func auditInDark(_ arguments: [String], waitFor element: (XCUIApplication) -> XCUIElement) throws {
-        Self.setAppearance(.dark)
-        try audit(arguments, waitFor: element)
+        try audit(arguments, appearance: Self.dark, waitFor: element)
     }
 
     func testOnboardingInDark() throws {
@@ -123,7 +155,11 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     func testHomeInDark() throws {
-        try auditInDark(["-homeDemo"]) { $0.buttons["Measure"] }
+        try auditInDark(["-homeDemo"]) { $0.buttons["Light today's star"] }
+    }
+
+    func testStarCardInDark() throws {
+        try auditStarCard(Self.dark)
     }
 
     func testInstructionsInDark() throws {

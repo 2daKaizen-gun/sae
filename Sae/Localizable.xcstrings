@@ -530,6 +530,52 @@
         }
       }
     },
+    "home.baseline_tag": {
+      "comment": "Tag next to the name of the first constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baseline"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基準の星座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기준 별자리"
+          }
+        }
+      }
+    },
+    "home.constellation_full": {
+      "comment": "Shown when all places of the constellation are filled.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every place is filled. New stars now appear outside the constellation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての場所がうまりました。これからの星は星座の外に散らばります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자리를 모두 채웠어요. 이제부터의 별은 별자리 밖에 흩어져요."
+          }
+        }
+      }
+    },
     "home.lab_link": {
       "comment": "DEBUG-only link from home to the engine's instrument panel.",
       "localizations": {
@@ -554,139 +600,185 @@
       }
     },
     "home.measure": {
-      "comment": "Primary button on home: start a measurement.",
+      "comment": "Primary button on the home screen; opens the test instructions.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Measure"
+            "value": "Light today's star"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "測定する"
+            "value": "今日の星を灯す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "측정하기"
+            "value": "오늘의 별 띄우기"
           }
         }
       }
     },
-    "home.not_measured": {
-      "comment": "Home card title when there is no valid score for today.",
+    "home.practice_note": {
+      "comment": "Explains the hollow practice stars.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not measured today"
+            "value": "The outlined stars are your first %lld, for practice."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日はまだ測定していません"
+            "value": "輪だけの星は、はじめの%lld回の練習の星です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘은 아직 측정하지 않았어요"
+            "value": "테두리만 있는 별은 처음 %lld번의 연습 별이에요."
           }
         }
       }
     },
-    "home.not_measured_note": {
-      "comment": "Home card note when there is no valid score for today; yesterday's score is not shown as today's.",
+    "home.practice_progress": {
+      "comment": "Shown while the practice stars are being collected.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A test of about 80 seconds gives today's score. Earlier days are in the trend."
+            "value": "%1$lld of %2$lld practice stars. The first %2$lld are for getting used to the test, so they stay out of the constellation."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約80秒のテストで今日の冴え度が出ます。過去の日は推移で見られます。"
+            "value": "練習の星 %1$lld / %2$lld。はじめの%2$lld回は慣れるまでの分なので、星座には入れません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "약 80초 테스트를 하면 오늘의 사에 점수가 나옵니다. 지난 날은 추이에서 볼 수 있어요."
+            "value": "연습 별 %1$lld / %2$lld. 처음 %2$lld번은 익숙해지는 동안이라 별자리에 넣지 않아요."
           }
         }
       }
     },
-    "home.today_note": {
-      "comment": "Under today's score on the home screen: which measurement it is.",
+    "home.scattered_note": {
+      "comment": "Shown when older scattered stars are no longer drawn.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today's latest valid measurement."
+            "value": "Only the latest %lld stars outside the constellation are shown. Older scores are in the trend."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日の最新の有効な測定です。"
+            "value": "星座の外の星は、最近の%lld個だけを表示します。過去のスコアは推移で見られます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘의 마지막 유효 측정입니다."
+            "value": "별자리 밖의 별은 최근 %lld개만 보여요. 지난 점수는 추이에 있어요."
           }
         }
       }
     },
-    "home.week_gap": {
-      "comment": "Home: under the seven-day dots. Hollow circles are days with no valid score; they are not drawn as zero.",
+    "home.sky_empty": {
+      "comment": "Shown on the home screen before the first valid measurement.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hollow circles are days without a valid measurement."
+            "value": "No stars yet. A test of about 80 seconds lights the first one."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "白抜きの丸は、有効な測定がなかった日です。"
+            "value": "まだ星はありません。約80秒のテストをすると、最初の星が灯ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "빈 동그라미는 유효한 측정이 없던 날이에요."
+            "value": "아직 별이 없어요. 약 80초 테스트를 하면 첫 별이 떠요."
           }
         }
       }
     },
-    "home.week_title": {
-      "comment": "Home: heading above the last seven days of scores.",
+    "home.sky_title": {
+      "comment": "Heading above the night sky on the home screen.",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last 7 days"
+            "value": "Tonight's sky"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "直近7日"
+            "value": "今日の夜空"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "최근 7일"
+            "value": "오늘의 밤하늘"
+          }
+        }
+      }
+    },
+    "home.star_count": {
+      "comment": "How many places of the constellation are filled.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld stars"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星 %1$lld / %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별 %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "home.tap_star": {
+      "comment": "Hint on the home screen.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a star to see that day's result."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星をタップすると、その日の結果が見られます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별을 누르면 그날 결과가 보여요."
           }
         }
       }
@@ -1335,6 +1427,75 @@
         }
       }
     },
+    "result.placed_constellation": {
+      "comment": "Where today's star went: a place in the constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now star %2$lld of %3$lld in %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@に入りました · 星 %2$lld / %3$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에 들어갔어요 · 별 %2$lld / %3$lld"
+          }
+        }
+      }
+    },
+    "result.placed_practice": {
+      "comment": "Where today's star went: the practice stars.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice star %1$lld of %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "練習の星 %1$lld / %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연습 별 %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "result.placed_scattered": {
+      "comment": "Where today's star went: not part of a constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A star outside the constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星座の外に灯った星です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별자리 밖에 뜬 별이에요"
+          }
+        }
+      }
+    },
     "result.reference_title": {
       "comment": "Result: title of the folded section with HRV and hand tremor, which are not part of the score.",
       "localizations": {
@@ -1400,29 +1561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "랩스 %1$lld회 · 중앙값 %2$.0f ms"
-          }
-        }
-      }
-    },
-    "score.label": {
-      "comment": "Caption above the large Sae-do number on a score card.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sae score"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "冴え度"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사에 점수"
           }
         }
       }
@@ -1561,6 +1699,259 @@
           "stringUnit": {
             "state": "translated",
             "value": "유효한 세션"
+          }
+        }
+      }
+    },
+    "settings.appearance": {
+      "comment": "Section title: dark or light.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面モード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 모드"
+          }
+        }
+      }
+    },
+    "settings.appearance_dark": {
+      "comment": "Appearance option.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark (default)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク（標準）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다크 (기본)"
+          }
+        }
+      }
+    },
+    "settings.appearance_light": {
+      "comment": "Appearance option.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이트"
+          }
+        }
+      }
+    },
+    "settings.appearance_note": {
+      "comment": "Note under the appearance options.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The night sky and the test screen stay dark either way."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜空とテスト画面は、どちらを選んでも暗いままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밤하늘과 테스트 화면은 어느 쪽을 골라도 어두워요."
+          }
+        }
+      }
+    },
+    "settings.open": {
+      "comment": "Accessibility label of the gear button on the home screen.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정"
+          }
+        }
+      }
+    },
+    "settings.title": {
+      "comment": "Settings sheet title.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정"
+          }
+        }
+      }
+    },
+    "sky.place_constellation": {
+      "comment": "Where a star is: constellation name and number.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "star %2$lld of %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の%2$lld番目の星"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld번째 별"
+          }
+        }
+      }
+    },
+    "sky.place_practice": {
+      "comment": "Where a star is: the nth practice star.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "practice star %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "練習の星 %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연습 별 %lld"
+          }
+        }
+      }
+    },
+    "sky.place_scattered": {
+      "comment": "Where a star is: not part of a constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a star outside the constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星座の外の星"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별자리 밖의 별"
+          }
+        }
+      }
+    },
+    "star.evidence": {
+      "comment": "Opens the full result of a past measurement.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the evidence"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根拠を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "근거 보기"
+          }
+        }
+      }
+    },
+    "star.score": {
+      "comment": "Score in the card that opens from a star.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sae score %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冴え度 %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사에 점수 %lld"
           }
         }
       }
@@ -2688,6 +3079,121 @@
           "stringUnit": {
             "state": "translated",
             "value": "사에짱"
+          }
+        }
+      }
+    },
+    "voice.past.dull.0": {
+      "comment": "Saechaan line for an earlier day, band 40-59.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sae score %1$lld, lapses: %2$lld. Your responses were a little slow that time. A single day can vary. Have some water and carry on with today."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冴え度は%1$lld、ラプスは%2$lld回でした。このときは反応が少しゆっくりめでした。一日の測定には揺れがあります。お水を一杯飲んで、今日を続けましょう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이었어요. 그때는 반응이 조금 느린 편이었어요. 하루 측정은 흔들릴 수 있어요. 물 한 잔 마시고 오늘을 이어 가요."
+          }
+        }
+      }
+    },
+    "voice.past.low.0": {
+      "comment": "Saechaan line for an earlier day, band 0-19. Gentlest tone, no blame.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sae score %1$lld, lapses: %2$lld. Your responses were very slow that time. It's behind you now, so don't let it weigh on you. Rest when you feel like it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冴え度は%1$lld、ラプスは%2$lld回でした。このときは反応がとてもゆっくりでした。もう過ぎた測定なので、気にしなくて大丈夫ですよ。休みたいときは休みましょう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이었어요. 그때는 반응이 많이 느린 편이었어요. 지나간 측정이니 마음 쓰지 않아도 괜찮아요. 쉬고 싶을 땐 쉬어 가요."
+          }
+        }
+      }
+    },
+    "voice.past.sharp.0": {
+      "comment": "Saechaan line for a star from an earlier day, band 80-100. Past tense, no advice that only fits the moment of the test. Same rules as voice.sharp.0.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sae score %1$lld, lapses: %2$lld. Your responses were very quick and even that time. How about a measurement today, whenever it suits you?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冴え度は%1$lld、ラプスは%2$lld回でした。このときはとても速く、そろった反応でした。今日も都合のいいときに測ってみませんか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이었어요. 그때는 반응이 아주 빠르고 고른 편이었어요. 오늘도 편할 때 한 번 재 볼까요?"
+          }
+        }
+      }
+    },
+    "voice.past.slow.0": {
+      "comment": "Saechaan line for an earlier day, band 20-39.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sae score %1$lld, lapses: %2$lld. Your responses were fairly slow that time. One measurement only shows that moment. How about a light stretch?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冴え度は%1$lld、ラプスは%2$lld回でした。このときは反応がかなりゆっくりめでした。一回の測定は、その瞬間の様子にすぎません。軽く伸びをしていきましょう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이었어요. 그때는 반응이 꽤 느린 편이었어요. 측정 한 번은 그 순간의 모습일 뿐이에요. 가볍게 기지개 한 번 켜고 가요."
+          }
+        }
+      }
+    },
+    "voice.past.steady.0": {
+      "comment": "Saechaan line for an earlier day, band 60-79.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sae score %1$lld, lapses: %2$lld. Your responses were pretty even that time. Carry on at your usual pace today."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冴え度は%1$lld、ラプスは%2$lld回でした。このときはかなりそろった反応でした。今日もいつものペースでいきましょう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사에 점수 %1$lld점, 랩스 %2$lld번이었어요. 그때는 꽤 고른 반응이었어요. 오늘도 평소 페이스대로 가요."
           }
         }
       }
