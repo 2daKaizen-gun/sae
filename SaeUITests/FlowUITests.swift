@@ -39,18 +39,18 @@ final class FlowUITests: XCTestCase {
         again.buttons["Dark (default)"].tap()
     }
 
-    /// 첫 실행: 온보딩 → 시작하기 → 홈 → 측정하기 → 안내 화면.
+    /// 첫 실행: 온보딩 → 시작하기 → 홈 → 오늘의 별 띄우기 → 안내 화면.
     func testFirstRunOnboardingLeadsToTheInstructions() {
         let app = Self.launch(["-resetOnboarding"])
 
         XCTAssertTrue(app.staticTexts["What it is not"].waitForExistence(timeout: 5), "온보딩이 한계를 먼저 말한다")
         app.buttons["Get started"].tap()
 
-        let measure = app.buttons["Measure"]
+        let measure = app.buttons["Light today's star"]
         XCTAssertTrue(measure.waitForExistence(timeout: 5), "온보딩을 닫으면 홈")
         measure.tap()
 
-        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), "측정하기는 안내 화면을 연다")
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), "오늘의 별 띄우기는 안내 화면을 연다")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '12 rounds'")).firstMatch.exists,
                       "안내의 trial 수는 코드 값(12)")
     }
@@ -63,7 +63,7 @@ final class FlowUITests: XCTestCase {
         first.terminate()
 
         let again = Self.launch()
-        XCTAssertTrue(again.buttons["Measure"].waitForExistence(timeout: 5))
+        XCTAssertTrue(again.buttons["Light today's star"].waitForExistence(timeout: 5))
         XCTAssertFalse(again.buttons["Get started"].exists)
     }
 
@@ -73,7 +73,7 @@ final class FlowUITests: XCTestCase {
         app.launchArguments = ["-AppleLanguages", "(fr-FR)", "-AppleLocale", "fr_FR", "-homeDemo"]
         app.launch()
 
-        XCTAssertTrue(app.buttons["측정하기"].waitForExistence(timeout: 5), "문구는 한국어")
+        XCTAssertTrue(app.buttons["오늘의 별 띄우기"].waitForExistence(timeout: 5), "문구는 한국어")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '요일'")).firstMatch.exists,
                       "날짜도 한국어")
     }

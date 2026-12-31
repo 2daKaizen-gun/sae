@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import SaeSky
 import SaeTiming
 
 /// 앱 내 이동 목적지.
@@ -10,10 +11,9 @@ enum Route: Hashable {
     case test
 }
 
-/// 홈 — 오늘의 冴え度(또는 아직 재지 않았다는 사실)와, 측정·추이로 가는 입구.
+/// 홈 — 오늘의 밤하늘과, 측정·추이로 가는 입구.
 ///
-/// 오늘 점수는 `DailyScore`의 오늘 행, 즉 **그날의 마지막 유효 측정**이다(data-model). 없으면
-/// 숫자 대신 "아직 측정하지 않았다"고 말한다 — 어제 점수를 오늘처럼 보이지 않는다(제2조).
+/// 유효한 측정 하나가 별 하나다. 홈에는 점수를 보이지 않는다 — 점수는 별을 눌렀을 때와 추이 화면에 있다(ROADMAP §3-3).
 ///
 /// 측정 버튼은 안내 → 테스트 → 결과로 이어지는 사용자용 흐름을 연다. 엔진 계측 화면(타이밍 랩)은
 /// 개발용이라 **DEBUG 빌드에서만** 입구를 보인다.
@@ -26,32 +26,22 @@ struct ContentView: View {
     /// `-resultDemo`로 띄우는 결과 화면(DemoData).
     @State private var isShowingDemoResult = false
     #endif
-    @Query(sort: \DailyScore.day, order: .reverse) private var scores: [DailyScore]
+    @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// 오늘 날짜의 점수.
-    private var today: DailyScore? { Self.todaysScore(in: scores, now: Date()) }
-
-    /// 오늘의 점수를 찾는 규칙 — 저장소와 분리해 SaeTests가 증명한다.
-    ///
-    /// `DailyScore.day`는 저장 당시 시간대의 자정이다. 정확히 같은 `Date`로 찾으면 시간대가 바뀐 뒤엔 오늘 점수가
-    /// 사라진다. 저장 쪽(`PVTSessionStore`)이 "오늘의 [자정, 다음 자정) 안"으로 같은 날을 정하므로 같은 기준을 쓴다(#31).
-    static func todaysScore(in scores: [DailyScore], now: Date, calendar: Calendar = .current) -> DailyScore? {
-        scores.first { calendar.isDate($0.day, inSameDayAs: now) }
-    }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
+                let sky = NightSky(sessions: sessions)
                 VStack(spacing: 0) {
-                    nightPanel
-                    weekSection
+                    skyPanel(sky)
+                    skySection(sky)
                 }
             }
             .background(SaeTheme.Palette.background)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(SaeTheme.Night.ground, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            // 바는 맨 위에서는 투명하고(하늘이 상태바까지 이어진다), 스크롤하면 하늘 위쪽 색으로 채워진다.
+            .toolbarBackground(SaeTheme.Night.skyTop, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -115,80 +105,56 @@ struct ContentView: View {
         #endif
     }
 
-    /// 남색 면 — 로고·날짜, 오늘의 점수 원, 그 근거 한 줄, 측정 버튼. 이 화면의 주인공이다.
-    private var nightPanel: some View {
-        VStack(spacing: SaeTheme.Spacing.l) {
-            HStack(alignment: .firstTextBaseline) {
-                SaeLogo()
-                Spacer()
-                Text(Date(), format: .dateTime.month().day().weekday(.wide))
-                    .font(.subheadline)
-                    .foregroundStyle(SaeTheme.Night.secondaryText)
+    /// 하늘 — 로고·날짜와 밤하늘 그림. 화면 폭을 다 쓰고, 어느 모드에서든 어둡다.
+    private func skyPanel(_ sky: NightSky) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // 접근성 글자 크기에서는 로고와 날짜를 세로로 — 가로로 두면 글자가 잘린다(MetricRow와 같은 규칙).
+            let stacked = typeSize.isAccessibilitySize
+            let layout = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: SaeTheme.Spacing.xs))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
+                layout {
+                    SaeLogo()
+                    if !stacked { Spacer() }
+                    Text(Date(), format: .dateTime.month().day().weekday(.wide))
+                        .font(.subheadline)
+                        .foregroundStyle(SaeTheme.Night.secondaryText)
+                }
+                Text("home.sky_title")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(SaeTheme.Night.text)
+                    .accessibilityAddTraits(.isHeader)
             }
+            .padding(.horizontal, SaeTheme.Spacing.xl)
 
-            todayRing
+            NightSkyView(sky: sky, shapes: shapes(in: sky))
+        }
+        // 하늘은 상태바와 바 뒤까지 올라간다. 넉넉히 늘린 만큼은 화면 밖이다.
+        .background { SpaceBackground().padding(.top, -120) }
+        // 위로 당겨 늘어난 자리까지 하늘색이 이어지도록, 위쪽만 넉넉히 늘려 칠한다.
+        .background { SaeTheme.Night.skyTop.padding(.top, -1000) }
+    }
+
+    /// 보이는 별들의 모양 — 원자료에서 다시 그린다.
+    private func shapes(in sky: NightSky) -> [UUID: StarShape] {
+        let visible = Set(sky.visibleStars.map(\.id))
+        return sessions.reduce(into: [:]) { shapes, session in
+            if visible.contains(session.id) { shapes[session.id] = session.starShape }
+        }
+    }
+
+    /// 하늘 아래 — 그리고 있는 별자리, 측정 버튼, 추이로 가는 입구.
+    private func skySection(_ sky: NightSky) -> some View {
+        VStack(alignment: .leading, spacing: SaeTheme.Spacing.l) {
+            constellationCard(sky)
 
             NavigationLink(value: Route.testIntro) {
                 Text("home.measure")
             }
             .buttonStyle(NightPrimaryButtonStyle())
-        }
-        .padding(.horizontal, SaeTheme.Spacing.xl)
-        .padding(.bottom, SaeTheme.Spacing.xl)
-        // 위로 당겨 늘어난 자리까지 남색이 이어지도록, 면의 위쪽만 넉넉히 늘려 칠한다.
-        .background { SaeTheme.Night.ground.padding(.top, -1000) }
-    }
 
-    /// 오늘의 점수 원. 오늘 유효한 측정이 없으면 빈 고리와 "아직"을 보인다 — 어제 점수를 오늘처럼 보이지 않는다(제2조).
-    @ViewBuilder
-    private var todayRing: some View {
-        if let today {
-            ScoreRing(progress: Double(today.score) / 100) {
-                ScoreRingLabel(score: today.score)
-            }
-            VStack(spacing: SaeTheme.Spacing.xs) {
-                Text(String(
-                    format: String(localized: "score.evidence"), today.lapseCount, today.medianRTms
-                ))
-                .font(SaeTheme.Typography.metric)
-                .foregroundStyle(SaeTheme.Night.text)
-                Text("home.today_note")
-                    .font(SaeTheme.Typography.notice)
-                    .foregroundStyle(SaeTheme.Night.secondaryText)
-            }
-            .multilineTextAlignment(.center)
-        } else {
-            ScoreRing(progress: nil) {
-                Text("home.not_measured")
-                    .font(.headline)
-                    .foregroundStyle(SaeTheme.Night.text)
-                    .multilineTextAlignment(.center)
-            }
-            Text("home.not_measured_note")
-                .font(SaeTheme.Typography.notice)
-                .foregroundStyle(SaeTheme.Night.secondaryText)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// 본문 — 최근 7일, 추이로 가는 입구.
-    private var weekSection: some View {
-        VStack(alignment: .leading, spacing: SaeTheme.Spacing.m) {
-            // 접근성 글자 크기에서는 제목과 추이 링크를 세로로 — 가로로 두면 글자가 잘린다(MetricRow와 같은 규칙).
-            let stacked = typeSize.isAccessibilitySize
-            let layout = stacked
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: SaeTheme.Spacing.xs))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-            layout {
-                weekTitle
-                if !stacked { Spacer() }
-                trendLink
-            }
-
-            WeekDots(scores: scores)
-
-            NoticeText(text: Text("home.week_gap"))
+            trendLink
 
             #if DEBUG
             if !Self.hidesLabLink {
@@ -205,16 +171,41 @@ struct ContentView: View {
         .padding(SaeTheme.Spacing.xl)
     }
 
-    private var weekTitle: some View {
-        Text("home.week_title")
-            .font(.headline)
-            .accessibilityAddTraits(.isHeader)
+    private func constellationCard(_ sky: NightSky) -> some View {
+        let places = sky.constellation.shape.stars.count
+        return SaeCard {
+            VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
+                Text(sky.constellationName)
+                    .font(SaeTheme.Typography.cardTitle)
+                    .accessibilityAddTraits(.isHeader)
+                Text("home.baseline_tag")
+                    .font(SaeTheme.Typography.notice)
+                    .foregroundStyle(SaeTheme.Palette.secondaryText)
+            }
+            Text(String(format: String(localized: "home.star_count"), sky.filledCount, places))
+                .font(SaeTheme.Typography.metric)
+            NoticeText(text: Text(note(for: sky, places: places)))
+        }
+    }
+
+    /// 지금 하늘을 읽는 법 한 줄 — 상태마다 가장 필요한 말 하나만.
+    private func note(for sky: NightSky, places: Int) -> String {
+        let hidden = sky.stars.count - sky.visibleStars.count
+        if sky.stars.isEmpty { return String(localized: "home.sky_empty") }
+        if sky.practiceCount < sky.practiceGoal {
+            return String(format: String(localized: "home.practice_progress"), sky.practiceCount, sky.practiceGoal)
+        }
+        if hidden > 0 {
+            return String(format: String(localized: "home.scattered_note"), SkyLayout.scatteredCount)
+        }
+        if sky.filledCount == places { return String(localized: "home.constellation_full") }
+        return String(format: String(localized: "home.practice_note"), sky.practiceGoal)
     }
 
     private var trendLink: some View {
         NavigationLink(value: Route.trend) {
             HStack(spacing: SaeTheme.Spacing.xs) {
-                Text("trend.link")
+                Text("trend.link").multilineTextAlignment(.leading)
                 Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
             }
             .frame(minHeight: 44)
@@ -227,53 +218,6 @@ struct ContentView: View {
     /// `-hideLab`: 스크린샷 촬영용 — 개발용 타이밍 랩 입구를 숨긴다.
     private static var hidesLabLink: Bool { CommandLine.arguments.contains("-hideLab") }
     #endif
-}
-
-/// 최근 7일의 점수를 점으로 — 높이가 점수(0~100), 빈 동그라미는 유효한 측정이 없던 날.
-///
-/// 빈 날을 0으로 그리지 않는다(제2조 1항, `ScoreTrend`). 점의 색은 점수와 상관없이 같고, 오늘만 진하게 그린다.
-/// VoiceOver에는 몇 날에 점수가 있는지 한 문장으로 읽힌다. 날짜별 숫자는 추이 화면에 있다.
-struct WeekDots: View {
-    let scores: [DailyScore]
-    private let windowDays = 7
-
-    @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 72
-
-    var body: some View {
-        let days = ScoreTrend.days(
-            from: scores, day: \.day, endingOn: Date(), windowDays: windowDays, calendar: .current
-        )
-        HStack(alignment: .bottom, spacing: 0) {
-            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                VStack(spacing: SaeTheme.Spacing.xs) {
-                    ZStack(alignment: .bottom) {
-                        Rectangle().fill(SaeTheme.Palette.hairline).frame(height: 1)
-                        if let entry = day.entry {
-                            Circle()
-                                .fill(index == days.count - 1 ? Color.primary : SaeTheme.Palette.secondaryText)
-                                .frame(width: 12, height: 12)
-                                .offset(y: -(plotHeight - 12) * CGFloat(entry.score) / 100)
-                        } else {
-                            Circle()
-                                .strokeBorder(SaeTheme.Palette.secondaryText, lineWidth: 1.5)
-                                .frame(width: 10, height: 10)
-                                .offset(y: -2)
-                        }
-                    }
-                    .frame(height: plotHeight, alignment: .bottom)
-                    Text(day.day, format: .dateTime.weekday(.narrow))
-                        .font(.caption)
-                        .foregroundStyle(SaeTheme.Palette.secondaryText)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(String(
-            format: String(localized: "trend.chart_summary"),
-            days.filter { $0.entry != nil }.count, windowDays
-        )))
-    }
 }
 
 #Preview {

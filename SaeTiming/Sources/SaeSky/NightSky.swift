@@ -72,7 +72,7 @@ public struct NightSky: Equatable, Sendable {
         let scattered = stars.count - practiceCount - filledCount
         return stars.filter { star in
             guard case .scattered(let number) = star.place else { return true }
-            return number >= scattered - SkyLayout.scattered.count
+            return number >= scattered - SkyLayout.scatteredCount
         }
     }
 
@@ -101,6 +101,9 @@ public enum SkyLayout {
         .init(x: 60, y: 18), .init(x: 10, y: 40), .init(x: 90, y: 30), .init(x: 38, y: 62),
         .init(x: 78, y: 12), .init(x: 12, y: 63), .init(x: 25, y: 49),
     ]
+
+    /// 한 번에 보이는 흩어진 별의 수.
+    public static var scatteredCount: Int { scattered.count }
 
     /// 별자리 그림의 한 점이 하늘에서 놓이는 곳.
     public static func position(ofConstellationPoint point: ConstellationShape.Point) -> ConstellationShape.Point {

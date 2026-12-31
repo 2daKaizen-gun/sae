@@ -35,8 +35,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-resetOnboarding"]) { $0.buttons["Get started"] }
     }
 
-    func testHomeWithTodaysScore() throws {
-        try audit(["-homeDemo"]) { $0.buttons["Measure"] }
+    func testHome() throws {
+        try audit(["-homeDemo"]) { $0.buttons["Light today's star"] }
     }
 
     func testInstructions() throws {
@@ -98,7 +98,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 
     func testHomeAtTheLargestTextSize() throws {
-        try audit(["-homeDemo"] + largestText) { $0.buttons["Measure"] }
+        try audit(["-homeDemo"] + largestText) { $0.buttons["Light today's star"] }
     }
 
     func testInstructionsAtTheLargestTextSize() throws {
@@ -125,7 +125,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     func testHomeInDark() throws {
-        try auditInDark(["-homeDemo"]) { $0.buttons["Measure"] }
+        try auditInDark(["-homeDemo"]) { $0.buttons["Light today's star"] }
     }
 
     func testInstructionsInDark() throws {

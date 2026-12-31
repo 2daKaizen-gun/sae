@@ -6,7 +6,7 @@ import SaeTiming
 /// 화면 검증용 데모 데이터 — **DEBUG 빌드에서, 데모 실행 인자가 있을 때만** 쓴다.
 ///
 /// - `-trendDemo`: 데모 저장소 + 추이 화면으로 바로 진입
-/// - `-homeDemo`: 데모 저장소 + 홈(오늘 점수가 있는 상태)
+/// - `-homeDemo`: 데모 저장소 + 홈(`-demoStars N`으로 별 수를 조절)
 /// - `-resultDemo`: 데모 저장소 + 유효 세션의 결과 화면(`-demoLapses N`·`-demoInvalid`·`-demoNoHistory`로 조절)
 ///
 /// 여러 날의 기록이나 12번을 제때 누른 유효 세션은 실제로 만들기 어렵다. 그래서 시뮬레이터에서
@@ -41,7 +41,20 @@ enum DemoData {
         let today = Calendar.current.startOfDay(for: Date())
 
         // `-demoNoHistory`: 기록 없는 상태(첫 측정 대사 확인용).
-        let specs = CommandLine.arguments.contains("-demoNoHistory") ? [] : days
+        // `-demoStars N`: 어제까지 날마다 하나씩, 유효한 측정 N개(하늘이 찼을 때의 모습 확인용).
+        let args = CommandLine.arguments
+        let starCount = args.firstIndex(of: "-demoStars").flatMap { i in
+            i + 1 < args.count ? Int(args[i + 1]) : nil
+        }
+        let specs = if args.contains("-demoNoHistory") {
+            [(daysAgo: Int, lapses: Int, fastestMs: Double)]()
+        } else if let starCount {
+            (0..<max(starCount, 0)).reversed().map { i in
+                (daysAgo: i + 1, lapses: days[i % days.count].lapses, fastestMs: days[i % days.count].fastestMs)
+            }
+        } else {
+            days
+        }
         for spec in specs {
             guard let day = Calendar.current.date(byAdding: .day, value: -spec.daysAgo, to: today) else { continue }
             // 실제 저장 경로를 그대로 쓴다 — 세션·trial·하루 점수가 앱이 남기는 것과 같은 모양이 된다.

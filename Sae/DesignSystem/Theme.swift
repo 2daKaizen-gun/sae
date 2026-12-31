@@ -45,6 +45,12 @@ enum SaeTheme {
         static let idleStroke = Color(hex: 0x7F90A8)
         /// 아직 하지 않은 회차 점 #4A5B76. 면 위 2.54:1 — 진행은 접근성 라벨로도 읽힌다.
         static let pendingDot = Color(hex: 0x4A5B76)
+        /// 밤하늘(`SpaceBackground`)의 위·가운데·아래. 가운데는 다크 모드 바탕과 같은 색이라 아래 화면으로 이어진다.
+        static let skyTop = Color(hex: 0x0B1424)
+        static let skyMiddle = Color(hex: 0x070B12)
+        static let skyBottom = Color(hex: 0x05070D)
+        /// 별자리의 이어진 선 #8EA2BD.
+        static let constellationLine = Color(hex: 0x8EA2BD)
         /// 면 위에서 문제를 알리는 글자(무효 사유) #FF6961. 면 위 6.19:1.
         static let problem = Color(hex: 0xFF6961)
     }
