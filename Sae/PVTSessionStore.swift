@@ -50,9 +50,14 @@ enum PVTSessionStore {
             context.insert(trial)
         }
 
-        try upsertDailyScore(for: result, session: session, in: context)
-
-        try context.save()
+        do {
+            try upsertDailyScore(for: result, session: session, in: context)
+            try context.save()
+        } catch {
+            // 저장하지 못한 세션이 메모리에 남으면 화면이 저장된 별처럼 보여 준다. 되돌리고 실패를 알린다.
+            context.rollback()
+            throw error
+        }
     }
 
     /// 세션에서 冴え度를 계산해 그날의 `DailyScore`에 반영한다.

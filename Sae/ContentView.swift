@@ -97,7 +97,7 @@ struct ContentView: View {
         }
         #if DEBUG
         .sheet(isPresented: $isShowingDemoResult) {
-            NavigationStack { ResultView(result: DemoData.sampleResult()) }
+            NavigationStack { ResultView(result: DemoData.sampleResult) }
         }
         #endif
     }
@@ -135,7 +135,7 @@ struct ContentView: View {
             }
             .padding(.horizontal, SaeTheme.Spacing.xl)
 
-            NightSkyView(sky: sky, shapes: shapes(in: sky), selected: selectedStar?.id) { id in
+            NightSkyView(sky: sky, shapes: sky.shapes(from: sessions), selected: selectedStar?.id) { id in
                 selectedStar = sessions.first { $0.id == id }
             }
         }
@@ -143,14 +143,6 @@ struct ContentView: View {
         .background { SpaceBackground().padding(.top, -120) }
         // 위로 당겨 늘어난 자리까지 하늘색이 이어지도록, 위쪽만 넉넉히 늘려 칠한다.
         .background { SaeTheme.Night.skyTop.padding(.top, -1000) }
-    }
-
-    /// 보이는 별들의 모양 — 원자료에서 다시 그린다.
-    private func shapes(in sky: NightSky) -> [UUID: StarShape] {
-        let visible = Set(sky.visibleStars.map(\.id))
-        return sessions.reduce(into: [:]) { shapes, session in
-            if visible.contains(session.id) { shapes[session.id] = session.starShape }
-        }
     }
 
     /// 하늘 아래 — 그리고 있는 별자리, 측정 버튼, 추이로 가는 입구.

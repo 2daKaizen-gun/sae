@@ -57,7 +57,7 @@ enum DemoData {
         } else {
             days
         }
-        for spec in specs {
+        for spec in specs where !(opensResult && spec.daysAgo == 0) {
             guard let day = Calendar.current.date(byAdding: .day, value: -spec.daysAgo, to: today) else { continue }
             // 실제 저장 경로를 그대로 쓴다 — 세션·trial·하루 점수가 앱이 남기는 것과 같은 모양이 된다.
             try! PVTSessionStore.save(
@@ -66,6 +66,8 @@ enum DemoData {
                 in: context
             )
         }
+        // 결과 화면은 방금 끝난 측정이 저장된 상태에서 뜬다. 앱과 같게 저장해 두어 별의 자리가 나오게 한다.
+        if opensResult { try! PVTSessionStore.save(sampleResult, in: context) }
         return container
     }
 
@@ -110,14 +112,17 @@ enum DemoData {
     /// 유효한 12-trial 세션 결과 — 결과 화면 확인용. 판정·요약·타당도는 **실제 코어**가 낸다.
     ///
     /// `-demoLapses N`으로 랩스 수(0~12)를, `-demoInvalid`로 무효 세션을 만든다 — 대사 밴드별 화면 확인용.
-    static func sampleResult() -> PVTSessionResult {
+    @MainActor static let sampleResult = makeSampleResult()
+
+    private static func makeSampleResult() -> PVTSessionResult {
         let args = CommandLine.arguments
         let lapses = args.firstIndex(of: "-demoLapses").flatMap { i in
             i + 1 < args.count ? Int(args[i + 1]) : nil
         }.map { min(max($0, 0), 12) } ?? 1
         let responses = args.contains("-demoInvalid") ? 3 - min(lapses, 3) : 12 - lapses
-        let outcomes = (0..<responses).map { TrialOutcome.valid(reactionTimeMs: 255 + Double($0) * 9) }
+        let ordered = (0..<responses).map { TrialOutcome.valid(reactionTimeMs: 255 + Double($0) * 9) }
             + (0..<lapses).map { TrialOutcome.lapse(reactionTimeMs: 540 + Double($0) * 30) }
+        let outcomes = ordered.indices.map { ordered[($0 * 5) % ordered.count] }
         return result(outcomes: outcomes, startedAt: Date())
     }
 }

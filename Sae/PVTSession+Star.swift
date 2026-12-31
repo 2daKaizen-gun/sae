@@ -67,4 +67,12 @@ extension NightSky {
     init(sessions: [PVTSession]) {
         self.init(measurements: sessions.map { ($0.id, $0.starSample) })
     }
+
+    /// 보이는 별들의 모양 — 원자료에서 다시 그린다.
+    func shapes(from sessions: [PVTSession]) -> [UUID: StarShape] {
+        let visible = Set(visibleStars.map(\.id))
+        return sessions.reduce(into: [:]) { shapes, session in
+            if visible.contains(session.id) { shapes[session.id] = session.starShape }
+        }
+    }
 }

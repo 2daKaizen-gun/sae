@@ -5,7 +5,7 @@ import SwiftUI
 enum RayStar {
     /// - Parameter radius: 그날 중앙값과 같은 반응의 빛줄기 길이.
     static func draw(_ shape: StarShape, at center: CGPoint, radius: CGFloat, in context: GraphicsContext) {
-        let glow = radius * 1.8
+        let glow = radius * StarShape.lengthRange.upperBound // 가장 긴 빛줄기까지 — 그림 칸을 넘지 않는다
         context.fill(
             circle(center, glow),
             with: .radialGradient(

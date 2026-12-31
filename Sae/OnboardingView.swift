@@ -44,11 +44,10 @@ struct OnboardingView: View {
     /// 남색 면 — 아이콘과 같은 원(고리 안의 점)과 さえちゃん의 인사.
     private var greeting: some View {
         VStack(spacing: SaeTheme.Spacing.l) {
-            ScoreRing(progress: nil, diameter: 132, lineWidth: 6) {
+            BrandRing(diameter: 132, lineWidth: 6) {
                 Circle()
                     .fill(SaeTheme.Palette.stimulus)
                     .frame(width: 28, height: 28)
-                    .accessibilityHidden(true)
             }
             VStack(spacing: SaeTheme.Spacing.xs) {
                 Text("voice.name")

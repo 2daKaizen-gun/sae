@@ -34,6 +34,7 @@ final class EndToEndSessionUITests: XCTestCase {
 
         // 결과: 무효("점수 없음")가 아니라 점수와 사에짱 대사가 있다.
         XCTAssertTrue(app.navigationBars["Result"].waitForExistence(timeout: 10), "12번째 응답 뒤 결과 화면")
+        XCTAssertTrue(app.staticTexts["Practice star 1 of 5"].waitForExistence(timeout: 5), "오늘의 별과 자리")
         XCTAssertTrue(app.staticTexts["Saechaan"].exists, "사에짱 한마디")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Sae score'")).firstMatch.exists,
                       "점수 카드(라벨+숫자 한 요소)")

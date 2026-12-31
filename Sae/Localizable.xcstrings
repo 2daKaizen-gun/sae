@@ -1427,6 +1427,75 @@
         }
       }
     },
+    "result.placed_constellation": {
+      "comment": "Where today's star went: a place in the constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now star %2$lld of %3$lld in %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@に入りました · 星 %2$lld / %3$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에 들어갔어요 · 별 %2$lld / %3$lld"
+          }
+        }
+      }
+    },
+    "result.placed_practice": {
+      "comment": "Where today's star went: the practice stars.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice star %1$lld of %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "練習の星 %1$lld / %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연습 별 %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "result.placed_scattered": {
+      "comment": "Where today's star went: not part of a constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A star outside the constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星座の外に灯った星です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별자리 밖에 뜬 별이에요"
+          }
+        }
+      }
+    },
     "result.reference_title": {
       "comment": "Result: title of the folded section with HRV and hand tremor, which are not part of the score.",
       "localizations": {
@@ -1492,29 +1561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "랩스 %1$lld회 · 중앙값 %2$.0f ms"
-          }
-        }
-      }
-    },
-    "score.label": {
-      "comment": "Caption above the large Sae-do number on a score card.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sae score"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "冴え度"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사에 점수"
           }
         }
       }

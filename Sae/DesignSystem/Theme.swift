@@ -39,7 +39,7 @@ enum SaeTheme {
         static let text = Color(hex: 0xE8EEF5)
         /// 면 위 보조 글자 #A9B6C8. 면 위 8.5:1.
         static let secondaryText = Color(hex: 0xA9B6C8)
-        /// 점수 원의 빈 고리 #22314A. 장식(면 위 1.34:1) — 점수는 고리가 아니라 숫자로 읽는다.
+        /// 고리(`BrandRing`) #22314A. 장식(면 위 1.34:1).
         static let track = Color(hex: 0x22314A)
         /// 자극 대기 중인 원의 테두리 #7F90A8. 면 위 5.38:1(글자 아닌 경계 기준 3:1 통과).
         static let idleStroke = Color(hex: 0x7F90A8)

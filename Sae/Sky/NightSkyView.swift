@@ -16,11 +16,7 @@ struct NightSkyView: View {
         GeometryReader { proxy in
             let unit = proxy.size.width / SkyLayout.width
             ZStack {
-                Canvas { context, _ in
-                    drawConstellation(in: context, unit: unit)
-                    drawStars(in: context, unit: unit)
-                }
-                .accessibilityHidden(true)
+                NightSkyCanvas(sky: sky, shapes: shapes, selected: selected)
 
                 ForEach(sky.visibleStars) { star in
                     Button { onSelect(star.id) } label: {
@@ -30,15 +26,36 @@ struct NightSkyView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(sky.label(for: star)))
-                    .position(point(SkyLayout.position(of: star.place, in: sky), unit))
+                    .position(SkyLayout.position(of: star.place, in: sky).scaled(by: unit))
                 }
             }
         }
         .aspectRatio(SkyLayout.width / SkyLayout.height, contentMode: .fit)
     }
+}
+
+private extension ConstellationShape.Point {
+    func scaled(by unit: CGFloat) -> CGPoint { CGPoint(x: x * unit, y: y * unit) }
+}
+
+/// 밤하늘의 그림만 — 누를 수 없다. 홈에서는 버튼 아래에 깔리고, 결과 화면에서는 작게 쓰인다.
+struct NightSkyCanvas: View {
+    let sky: NightSky
+    let shapes: [UUID: StarShape]
+    var selected: UUID?
+
+    var body: some View {
+        Canvas { context, size in
+            let unit = size.width / SkyLayout.width
+            drawConstellation(in: context, unit: unit)
+            drawStars(in: context, unit: unit)
+        }
+        .aspectRatio(SkyLayout.width / SkyLayout.height, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
 
     private func point(_ position: ConstellationShape.Point, _ unit: CGFloat) -> CGPoint {
-        CGPoint(x: position.x * unit, y: position.y * unit)
+        position.scaled(by: unit)
     }
 
     private func drawConstellation(in context: GraphicsContext, unit: CGFloat) {
@@ -56,9 +73,9 @@ struct NightSkyView: View {
         }
         for place in places.dropFirst(sky.filledCount) {
             // 선이 빈 동그라미 안을 지나지 않게 안쪽을 하늘색으로 덮는다.
-            context.fill(RayStar.circle(place, 6), with: .color(SaeTheme.Night.skyMiddle))
+            context.fill(RayStar.circle(place, unit * 1.5), with: .color(SaeTheme.Night.skyMiddle))
             context.stroke(
-                RayStar.circle(place, 6), with: .color(SaeTheme.Night.idleStroke),
+                RayStar.circle(place, unit * 1.5), with: .color(SaeTheme.Night.idleStroke),
                 style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])
             )
         }
@@ -68,10 +85,10 @@ struct NightSkyView: View {
         for star in sky.visibleStars {
             let center = point(SkyLayout.position(of: star.place, in: sky), unit)
             if star.id == selected {
-                context.stroke(RayStar.circle(center, 20), with: .color(SaeTheme.Palette.stimulus), lineWidth: 1.5)
+                context.stroke(RayStar.circle(center, unit * 5), with: .color(SaeTheme.Palette.stimulus), lineWidth: 1.5)
             }
             if case .practice = star.place {
-                context.stroke(RayStar.circle(center, 6), with: .color(SaeTheme.Night.text), lineWidth: 1.5)
+                context.stroke(RayStar.circle(center, unit * 1.5), with: .color(SaeTheme.Night.text), lineWidth: 1.5)
             } else if let shape = shapes[star.id] {
                 RayStar.draw(shape, at: center, radius: unit * 2.6, in: context)
             }

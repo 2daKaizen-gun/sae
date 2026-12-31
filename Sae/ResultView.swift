@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import SaeSky
 import SaeTiming
 
 /// 세션 결과 화면 — 측정이 **끝난 뒤**에만 뜬다. 사용자 흐름에서는 테스트 화면(`TestView`)이 같은 자리에서
@@ -8,9 +9,9 @@ import SaeTiming
 /// 이 화면이 뜰 때 `CADisplayLink`는 이미 멈춰 있다(`PVTSessionRunner.finishSession`). 그래서 화면 전환
 /// 애니메이션·레이아웃이 측정을 오염시킬 수 없다(제1조 1항).
 ///
-/// 보여주는 순서가 곧 설명 순서다: 점수 원(홈과 같은 모양) → さえちゃん 한마디 → 그 점수를 만든 원지표 → 빠진 신호 →
+/// 보여주는 순서가 곧 설명 순서다: 오늘의 별 → 점수 → さえちゃん 한마디 → 그 점수를 만든 원지표 → 빠진 신호 →
 /// 점수 밖의 참고 지표(HRV·손떨림, 접힌 섹션).
-/// 무효 세션이면 점수 자리에 **점수가 없다는 사실과 이유**를 둔다(제2조 — 가짜 숫자보다 빈칸).
+/// 무효 세션은 별이 되지 않는다 — 별과 점수 자리에 **점수가 없다는 사실과 이유**를 둔다(제2조 — 가짜 숫자보다 빈칸).
 struct ResultView: View {
     let result: PVTSessionResult
     /// "완료"를 누르면 할 일. 없으면 이 화면을 닫는다(시트로 뜬 경우).
@@ -21,6 +22,8 @@ struct ResultView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+
+    @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
 
     /// 건강 앱 접근을 한 번 요청했는가. 요청 전에는 이유와 버튼만 보인다(제3조 3항).
     @AppStorage("hrv.accessRequested") private var hrvAccessRequested = false
@@ -34,7 +37,12 @@ struct ResultView: View {
         let sae = SaeScorer.score(from: result.summary, validity: result.validity)
         ScrollView {
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.xl) {
-                scorePanel(sae)
+                if let sae {
+                    starPanel
+                    scoreCard(sae)
+                } else {
+                    invalidPanel
+                }
                 // さえちゃん이 먼저 말하고, 그 아래에 숫자 전부가 그대로 있다(제4조 — 톤과 숫자는 분리된 계층).
                 VoiceCard(result: result, isPast: isReview && !Calendar.current.isDateInToday(result.startedAt))
                 if let sae { evidenceSection(sae) }
@@ -58,30 +66,70 @@ struct ResultView: View {
         .task { if hrvAccessRequested, !isReview { await readHRV() } }
     }
 
-    // MARK: 점수
+    // MARK: 별과 점수
 
-    /// 남색 카드 — 홈과 같은 점수 원. 무효 세션이면 빈 고리와 **점수가 없다는 사실과 이유**(제2조 — 가짜 숫자보다 빈칸).
-    private func scorePanel(_ sae: SaeScore?) -> some View {
+    /// 오늘의 별 — 크게 하나, 그 아래 밤하늘에서 놓인 자리.
+    ///
+    /// 자리는 **저장된 측정에서** 찾는다. 저장에 실패했으면 찾을 수 없고, 별만 보이고 자리에 들어갔다고 말하지 않는다.
+    private var starPanel: some View {
         VStack(spacing: SaeTheme.Spacing.m) {
-            if let sae {
-                ScoreRing(progress: Double(sae.score) / 100, diameter: 176, lineWidth: 8) {
-                    ScoreRingLabel(score: sae.score, numberSize: 56)
-                }
-                Text(String(
-                    format: String(localized: "score.evidence"), sae.evidence.lapseCount, sae.evidence.medianRTms
-                ))
-                .font(SaeTheme.Typography.metric)
-                .foregroundStyle(SaeTheme.Night.text)
-            } else {
-                ScoreRing(progress: nil, diameter: 176, lineWidth: 8) {
-                    Text("score.unavailable")
-                        .font(.headline)
-                        .foregroundStyle(SaeTheme.Night.text)
-                }
-                Text(result.validity.localizedDescription)
-                    .font(.subheadline)
-                    .foregroundStyle(SaeTheme.Night.problem)
+            if let shape = StarShape(outcomes: result.trials.map(\.outcome)) {
+                RayStarView(shape: shape).frame(width: 150, height: 150)
             }
+            if let session = sessions.last(where: { $0.startedAt == result.startedAt }) {
+                let sky = NightSky(sessions: sessions)
+                if let star = sky.star(for: session.id) {
+                    NightSkyCanvas(sky: sky, shapes: sky.shapes(from: sessions), selected: star.id)
+                        .frame(maxWidth: 190)
+                    Text(placedText(star, in: sky))
+                        .font(.subheadline)
+                        .foregroundStyle(SaeTheme.Night.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(SaeTheme.Spacing.l)
+        .background { SpaceBackground() }
+        .clipShape(RoundedRectangle(cornerRadius: SaeTheme.Radius.card))
+    }
+
+    private func placedText(_ star: NightSky.Star, in sky: NightSky) -> String {
+        switch star.place {
+        case .practice(let index):
+            String(format: String(localized: "result.placed_practice"), index + 1, sky.practiceGoal)
+        case .constellation(let index):
+            String(
+                format: String(localized: "result.placed_constellation"),
+                sky.constellationName, index + 1, sky.constellation.shape.stars.count
+            )
+        case .scattered:
+            String(localized: "result.placed_scattered")
+        }
+    }
+
+    private func scoreCard(_ sae: SaeScore) -> some View {
+        SaeCard {
+            Text(String(format: String(localized: "star.score"), sae.score))
+                .font(.title.bold().monospacedDigit())
+            Text(String(
+                format: String(localized: "score.evidence"), sae.evidence.lapseCount, sae.evidence.medianRTms
+            ))
+            .font(SaeTheme.Typography.metric)
+            .foregroundStyle(SaeTheme.Palette.secondaryText)
+        }
+    }
+
+    /// 무효 세션 — **점수가 없다는 사실과 이유**만(제2조 — 가짜 숫자보다 빈칸).
+    private var invalidPanel: some View {
+        VStack(spacing: SaeTheme.Spacing.m) {
+            Text("score.unavailable")
+                .font(.headline)
+                .foregroundStyle(SaeTheme.Night.text)
+            Text(result.validity.localizedDescription)
+                .font(.subheadline)
+                .foregroundStyle(SaeTheme.Night.problem)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
