@@ -39,6 +39,32 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-homeDemo"]) { $0.buttons["Light today's star"] }
     }
 
+    /// 별 카드 — 반쪽 높이로 뜨는 시트라 두 번 점검한다.
+    ///
+    /// 부분 높이의 시트에서는 내용이 다 들어가도(620pt로 확인) 안의 모든 글자가 "잘림"으로 보고된다. 같은 내용을 끝까지
+    /// 올리면 통과한다. 글자 크기 점검은 글자를 키워 보므로 카드가 스스로 끝까지 올라간다. 그래서 반쪽에서는 이 둘을 빼고,
+    /// 끝까지 올린 뒤에는 **모든 항목**을 본다.
+    private func auditStarCard(_ appearance: [String]) throws {
+        let app = FlowUITests.launch(["-starDemo"] + appearance)
+        XCTAssertTrue(app.buttons["See the evidence"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1) // 다 올라온 뒤에
+        let report: (XCUIAccessibilityAuditIssue) -> Bool = { issue in
+            XCTFail("Audit: \(issue.compactDescription) — '\(issue.element?.label ?? "-")'")
+            return true
+        }
+        try app.performAccessibilityAudit(for: .all.subtracting([.textClipped, .dynamicType]), report)
+
+        let done = app.buttons["Done"]
+        XCTAssertGreaterThan(done.frame.minY, app.frame.height * 0.3, "반쪽 높이에서 시작한다")
+        app.staticTexts["star 5 of Ursa Minor"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(done.frame.minY, app.frame.height * 0.2, "시트를 끝까지 올렸다")
+        try app.performAccessibilityAudit(report)
+    }
+
+    func testStarCard() throws { try auditStarCard(Self.light) }
+
     func testInstructions() throws {
         try audit(["-autointro"]) { $0.buttons["Start"] }
     }
@@ -101,6 +127,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-homeDemo"] + largestText) { $0.buttons["Light today's star"] }
     }
 
+    func testStarCardAtTheLargestTextSize() throws {
+        try audit(["-starDemo"] + largestText) { $0.buttons["Done"] }
+    }
+
     func testInstructionsAtTheLargestTextSize() throws {
         try audit(["-autointro"] + largestText) { $0.buttons["Start"] }
     }
@@ -126,6 +156,10 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testHomeInDark() throws {
         try auditInDark(["-homeDemo"]) { $0.buttons["Light today's star"] }
+    }
+
+    func testStarCardInDark() throws {
+        try auditStarCard(Self.dark)
     }
 
     func testInstructionsInDark() throws {

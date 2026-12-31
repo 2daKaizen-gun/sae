@@ -8,6 +8,9 @@ struct NightSkyView: View {
     let sky: NightSky
     /// 별마다의 모양. 원자료에서 만든 값이다.
     let shapes: [UUID: StarShape]
+    /// 지금 카드로 보고 있는 별. 고리로 표시한다.
+    var selected: UUID?
+    var onSelect: (UUID) -> Void = { _ in }
 
     var body: some View {
         GeometryReader { proxy in
@@ -20,12 +23,14 @@ struct NightSkyView: View {
                 .accessibilityHidden(true)
 
                 ForEach(sky.visibleStars) { star in
-                    Color.clear
-                        .frame(width: 44, height: 44)
-                        .contentShape(Circle())
-                        .accessibilityElement()
-                        .accessibilityLabel(Text(sky.label(for: star)))
-                        .position(point(SkyLayout.position(of: star.place, in: sky), unit))
+                    Button { onSelect(star.id) } label: {
+                        Color.clear
+                            .frame(width: 44, height: 44)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(sky.label(for: star)))
+                    .position(point(SkyLayout.position(of: star.place, in: sky), unit))
                 }
             }
         }
@@ -62,6 +67,9 @@ struct NightSkyView: View {
     private func drawStars(in context: GraphicsContext, unit: CGFloat) {
         for star in sky.visibleStars {
             let center = point(SkyLayout.position(of: star.place, in: sky), unit)
+            if star.id == selected {
+                context.stroke(RayStar.circle(center, 20), with: .color(SaeTheme.Palette.stimulus), lineWidth: 1.5)
+            }
             if case .practice = star.place {
                 context.stroke(RayStar.circle(center, 6), with: .color(SaeTheme.Night.text), lineWidth: 1.5)
             } else if let shape = shapes[star.id] {

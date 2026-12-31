@@ -39,6 +39,29 @@ final class FlowUITests: XCTestCase {
         again.buttons["Dark (default)"].tap()
     }
 
+    /// 별을 누르면 그날의 결과 — 홈에는 점수가 없고, 카드와 그 안의 근거에만 있다.
+    func testTappingAStarShowsThatDaysResult() {
+        let app = Self.launch(["-homeDemo"])
+        let score = app.staticTexts.matching(NSPredicate(format: "label MATCHES 'Sae score [0-9]+'")).firstMatch
+        let star = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'star 4 of Ursa Minor'")).firstMatch
+        XCTAssertTrue(star.waitForExistence(timeout: 5), "작은곰자리의 4번째 별")
+        XCTAssertFalse(score.exists, "홈에는 점수가 없다")
+
+        star.tap()
+        XCTAssertTrue(score.waitForExistence(timeout: 5), "카드의 점수")
+        XCTAssertTrue(app.staticTexts["star 4 of Ursa Minor"].exists, "어느 별인지")
+        XCTAssertTrue(app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'that time'")).firstMatch.exists, "지난 측정의 말")
+
+        app.buttons["See the evidence"].tap()
+        XCTAssertTrue(app.navigationBars["Result"].waitForExistence(timeout: 5), "결과 화면")
+        XCTAssertFalse(app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'hand tremor'")).firstMatch.exists, "지금 재는 참고 지표는 없다")
+        app.navigationBars["Result"].buttons.firstMatch.tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(star.waitForExistence(timeout: 5))
+    }
+
     /// 첫 실행: 온보딩 → 시작하기 → 홈 → 오늘의 별 띄우기 → 안내 화면.
     func testFirstRunOnboardingLeadsToTheInstructions() {
         let app = Self.launch(["-resetOnboarding"])

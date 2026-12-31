@@ -46,6 +46,16 @@ struct SaeVoiceTests {
         #expect(line.facts == facts)
     }
 
+    /// 지난 날의 별은 언제 눌러도 같은 말 — 밴드는 그대로 따르고, 첫 측정이었더라도 지난 측정의 말로 한다.
+    @Test func aPastMeasurementGetsItsOwnLine() {
+        let facts = VoiceLine.Facts(score: 72, lapseCount: 1)
+        let line = SaeVoice.line(facts: facts, isFirstMeasurement: true, isPast: true, rotation: 0)
+        #expect(line.kind == .past(.steady))
+        #expect(line.catalogKey == "voice.past.steady.0")
+        #expect(line.facts == facts)
+        #expect(line == SaeVoice.line(facts: facts, isFirstMeasurement: false, isPast: true, rotation: 9))
+    }
+
     /// 무효여도 "첫 측정" 대사가 되지 않는다 — 점수가 없으면 무조건 재시도.
     @Test func invalidWinsOverFirstMeasurement() {
         #expect(SaeVoice.line(facts: nil, isFirstMeasurement: true, rotation: 0).kind == .invalidSession)
@@ -64,7 +74,7 @@ struct SaeVoiceTests {
 
     @Test func catalogKeysAreCompleteAndUnique() {
         let keys = SaeVoice.allCatalogKeys
-        #expect(keys.count == 13) // 밴드 5×2 + 첫 측정 1 + 무효 2
+        #expect(keys.count == 18) // 밴드 5×2 + 지난 측정 5 + 첫 측정 1 + 무효 2
         #expect(Set(keys).count == keys.count)
         #expect(keys.contains("voice.sharp.0") && keys.contains("voice.first.0") && keys.contains("voice.invalid.1"))
     }

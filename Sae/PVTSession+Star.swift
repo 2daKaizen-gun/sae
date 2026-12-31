@@ -18,6 +18,32 @@ extension PVTSession {
         StarSample(startedAt: startedAt, medianRTms: medianRTms, lapseCount: lapseCount, isValid: isValid)
     }
 
+    /// 결과 화면이 받는 모양으로. 시각은 측정 시작을 0으로 본 값이며 **표시에도 계산에도 쓰지 않는다** —
+    /// 반응시간은 저장된 판정에 이미 들어 있다(timing-engine §2).
+    var result: PVTSessionResult {
+        let outcomes = outcomes
+        let summary = PVTSessionSummary.make(from: outcomes)
+        let records = zip(trials.sorted { $0.index < $1.index }, outcomes).map { trial, outcome in
+            TrialRecord(
+                index: trial.index,
+                interStimulusMs: trial.interStimulusMs,
+                onsetTime: trial.stimulusAt?.timeIntervalSince(startedAt),
+                responseTime: trial.respondedAt?.timeIntervalSince(startedAt),
+                outcome: outcome
+            )
+        }
+        return PVTSessionResult(
+            startedAt: startedAt,
+            startTime: 0,
+            endTime: Double(durationMs) / 1_000,
+            displayRefreshHz: displayRefreshHz,
+            calibrationOffsetMs: calibrationOffsetMs,
+            trials: records,
+            summary: summary,
+            validity: isValid ? .valid : SessionValidator.evaluate(summary)
+        )
+    }
+
     var starShape: StarShape? { StarShape(outcomes: outcomes) }
 
     /// 이 측정의 冴え度. 무효면 `nil`.

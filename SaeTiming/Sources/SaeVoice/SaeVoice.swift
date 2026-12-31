@@ -27,6 +27,8 @@ public struct VoiceLine: Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         /// 점수가 난 세션 — 밴드가 말투를 고른다.
         case scored(ToneBand)
+        /// 지난 날의 측정을 다시 볼 때 — "지금 해 보면 어때요?"처럼 측정 직후에만 맞는 말을 하지 않는다.
+        case past(ToneBand)
         /// 첫 유효 측정 — 비교할 과거가 없으니 판단을 자제하고 측정의 의미를 말한다(§7).
         case firstMeasurement
         /// 무효 세션 — 숫자 없이 재시도를 권한다(§7, 제2조).
@@ -60,6 +62,7 @@ public struct VoiceLine: Equatable, Sendable {
         let name: String
         switch kind {
         case .scored(let band): name = band.rawValue
+        case .past(let band): name = "past.\(band.rawValue)"
         case .firstMeasurement: name = "first"
         case .invalidSession: name = "invalid"
         }
@@ -72,10 +75,11 @@ public struct VoiceLine: Equatable, Sendable {
 /// 단방향이다: 엔진의 결과를 읽기만 하고 아무것도 되돌려 쓰지 않는다(§1).
 public enum SaeVoice {
     /// 종류별 변주 수. 밴드·무효는 2개씩 돌리고, 첫 측정은 한 번뿐이라 1개.
+    /// 지난 측정도 1개 — 같은 별을 다시 눌렀을 때 늘 같은 말이 나온다.
     public static func variantCount(for kind: VoiceLine.Kind) -> Int {
         switch kind {
         case .scored, .invalidSession: return 2
-        case .firstMeasurement: return 1
+        case .firstMeasurement, .past: return 1
         }
     }
 
@@ -84,11 +88,15 @@ public enum SaeVoice {
     /// - Parameters:
     ///   - facts: 점수가 났으면 그 사실, 무효 세션이면 `nil`.
     ///   - isFirstMeasurement: 이 사용자의 첫 유효 측정인가.
+    ///   - isPast: 오늘이 아닌 날의 측정인가. 그때는 첫 측정이었더라도 지난 측정의 말로 한다.
     ///   - rotation: 변주를 고르는 수(앱은 날짜에서 만든다 — 같은 날엔 같은 문장). 음수도 받는다.
-    public static func line(facts: VoiceLine.Facts?, isFirstMeasurement: Bool, rotation: Int) -> VoiceLine {
+    public static func line(
+        facts: VoiceLine.Facts?, isFirstMeasurement: Bool, isPast: Bool = false, rotation: Int
+    ) -> VoiceLine {
         let kind: VoiceLine.Kind
         if let facts {
-            kind = isFirstMeasurement ? .firstMeasurement : .scored(ToneBand(score: facts.score))
+            let band = ToneBand(score: facts.score)
+            kind = if isPast { .past(band) } else if isFirstMeasurement { .firstMeasurement } else { .scored(band) }
         } else {
             kind = .invalidSession
         }
@@ -99,7 +107,8 @@ public enum SaeVoice {
 
     /// 앱이 카탈로그에 갖춰야 할 키 전체 — 테스트가 이 목록으로 빠짐을 막는다.
     public static var allCatalogKeys: [String] {
-        let kinds: [VoiceLine.Kind] = ToneBand.allCases.map { .scored($0) } + [.firstMeasurement, .invalidSession]
+        let kinds: [VoiceLine.Kind] = ToneBand.allCases.map { .scored($0) }
+            + ToneBand.allCases.map { .past($0) } + [.firstMeasurement, .invalidSession]
         return kinds.flatMap { kind in
             (0..<variantCount(for: kind)).map { VoiceLine(kind: kind, variant: $0, facts: nil).catalogKey }
         }

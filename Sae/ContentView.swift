@@ -22,6 +22,8 @@ struct ContentView: View {
     /// 첫 실행 안내를 마쳤는가. 한 번 보면 다시 뜨지 않는다.
     @AppStorage("onboarding.completed") private var onboardingCompleted = false
     @State private var isShowingSettings = false
+    /// 카드로 보고 있는 별의 측정.
+    @State private var selectedStar: PVTSession?
     #if DEBUG
     /// `-resultDemo`로 띄우는 결과 화면(DemoData).
     @State private var isShowingDemoResult = false
@@ -62,6 +64,10 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
+        .sheet(item: $selectedStar) { session in
+            let sky = NightSky(sessions: sessions)
+            StarCard(session: session, placeName: sky.star(for: session.id).map(sky.placeName) ?? "")
+        }
         // 첫 실행에만 뜬다. 개발용 자동 진입 인자로 띄운 실행에서는 가리지 않는다(시뮬 자동화).
         .fullScreenCover(isPresented: Binding(
             get: { !onboardingCompleted && !Self.isDevLaunch },
@@ -85,6 +91,7 @@ struct ContentView: View {
             if CommandLine.arguments.contains("-autointro") { path = [.testIntro] }
             // 데모 인자(`DemoData`): 메모리 전용 데모 데이터로 추이 또는 결과 화면을 바로 연다.
             if DemoData.opensTrend { path = [.trend] }
+            if DemoData.opensStar { selectedStar = sessions.last }
             if DemoData.opensResult { isShowingDemoResult = true }
             #endif
         }
@@ -128,7 +135,9 @@ struct ContentView: View {
             }
             .padding(.horizontal, SaeTheme.Spacing.xl)
 
-            NightSkyView(sky: sky, shapes: shapes(in: sky))
+            NightSkyView(sky: sky, shapes: shapes(in: sky), selected: selectedStar?.id) { id in
+                selectedStar = sessions.first { $0.id == id }
+            }
         }
         // 하늘은 상태바와 바 뒤까지 올라간다. 넉넉히 늘린 만큼은 화면 밖이다.
         .background { SpaceBackground().padding(.top, -120) }
@@ -185,6 +194,7 @@ struct ContentView: View {
             Text(String(format: String(localized: "home.star_count"), sky.filledCount, places))
                 .font(SaeTheme.Typography.metric)
             NoticeText(text: Text(note(for: sky, places: places)))
+            if !sky.stars.isEmpty { NoticeText(text: Text("home.tap_star")) }
         }
     }
 

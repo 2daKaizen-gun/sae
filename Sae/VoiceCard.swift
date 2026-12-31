@@ -10,6 +10,8 @@ import SaeVoice
 /// (character-voice §1 — 분리된 계층).
 struct VoiceCard: View {
     let result: PVTSessionResult
+    /// 지난 날의 측정을 다시 보는 중인가 — 그때는 지난 측정의 말로 한다.
+    var isPast = false
 
     @Query private var sessions: [PVTSession]
     @Query private var scores: [DailyScore]
@@ -39,7 +41,7 @@ struct VoiceCard: View {
 
     private var line: VoiceLine {
         let facts = SaeScorer.score(from: result.summary, validity: result.validity).map(VoiceLine.Facts.init)
-        return SaeVoice.line(facts: facts, isFirstMeasurement: isFirstMeasurement, rotation: rotation)
+        return SaeVoice.line(facts: facts, isFirstMeasurement: isFirstMeasurement, isPast: isPast, rotation: rotation)
     }
 
     private var isFirstMeasurement: Bool {

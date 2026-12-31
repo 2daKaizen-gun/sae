@@ -15,6 +15,9 @@ struct ResultView: View {
     let result: PVTSessionResult
     /// "완료"를 누르면 할 일. 없으면 이 화면을 닫는다(시트로 뜬 경우).
     var onDone: (() -> Void)? = nil
+    /// 지난 측정의 근거를 다시 보는 중인가(별 카드에서). 심박 변이도와 손떨림은 **지금** 값을 읽거나 재는 자리라,
+    /// 지난 측정 옆에 두면 그날의 값처럼 보인다 — 숨긴다(제2조).
+    var isReview = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -33,9 +36,9 @@ struct ResultView: View {
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.xl) {
                 scorePanel(sae)
                 // さえちゃん이 먼저 말하고, 그 아래에 숫자 전부가 그대로 있다(제4조 — 톤과 숫자는 분리된 계층).
-                VoiceCard(result: result)
+                VoiceCard(result: result, isPast: isReview && !Calendar.current.isDateInToday(result.startedAt))
                 if let sae { evidenceSection(sae) }
-                referenceSection
+                if !isReview { referenceSection }
             }
             .padding(SaeTheme.Spacing.l)
         }
@@ -45,12 +48,14 @@ struct ResultView: View {
         // 내비게이션 바는 시스템 그대로 둔다. 바를 남색으로 칠하면 라이트 모드에서 시트가 뜨는 동안 제목 대비가
         // 자동 점검에 걸렸다 — 남색 면은 바 아래의 카드로 둔다.
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button { if let onDone { onDone() } else { dismiss() } } label: { Text("result.done") }
+            if !isReview { // 지난 측정은 카드 안에서 열려, 뒤로 가기가 이미 있다
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { if let onDone { onDone() } else { dismiss() } } label: { Text("result.done") }
+                }
             }
         }
         // 이미 동의를 구한 사용자에게만 자동으로 읽는다. 측정은 이미 끝났다.
-        .task { if hrvAccessRequested { await readHRV() } }
+        .task { if hrvAccessRequested, !isReview { await readHRV() } }
     }
 
     // MARK: 점수
