@@ -25,5 +25,5 @@ public struct StarSample: Equatable, Sendable {
     }
 
     /// 별이 되는 측정인지 — 유효하고 중앙값이 있어야 한다.
-    var isStar: Bool { isValid && medianRTms != nil }
+    public var isStar: Bool { isValid && medianRTms != nil }
 }
