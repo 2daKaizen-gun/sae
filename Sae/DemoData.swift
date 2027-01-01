@@ -35,10 +35,7 @@ enum DemoData {
 
     @MainActor
     private static func makeContainer() -> ModelContainer {
-        let container = try! ModelContainer(
-            for: PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try! MeasurementData.inMemoryContainer()
         let context = container.mainContext
         let today = Calendar.current.startOfDay(for: Date())
 

@@ -183,5 +183,5 @@ struct TrendView: View {
 
 #Preview {
     NavigationStack { TrendView() }
-        .modelContainer(for: [PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self], inMemory: true)
+        .modelContainer(for: MeasurementData.models, inMemory: true)
 }

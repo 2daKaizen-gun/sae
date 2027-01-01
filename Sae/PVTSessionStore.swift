@@ -7,8 +7,9 @@ import SaeTiming
 ///
 /// 저장은 **측정이 끝난 뒤**에만 일어난다. 타이밍 루프 안에서 디스크를 건드리면 측정이 오염된다
 /// (제1조 1항, timing-engine §6).
+@MainActor
 enum PVTSessionStore {
-    /// 세션 한 건과 그 trial 원자료를 저장한다.
+    /// 세션 한 건과 그 trial 원자료를 저장한다. 그리고 있는 별자리가 있으면 그 실험의 측정으로 남긴다.
     static func save(_ result: PVTSessionResult, in context: ModelContext) throws {
         // 단조 시각 → 벽시계 변환은 **여기서 한 번만** 한다. 측정은 끝까지 단조 시계로 했고,
         // 벽시계 값은 "언제 쟀나"를 사람이 읽기 위한 것이다(timing-engine §2). 반응시간은 이미
@@ -32,7 +33,8 @@ enum PVTSessionStore {
             displayRefreshHz: result.displayRefreshHz,
             calibrationOffsetMs: result.calibrationOffsetMs,
             isValid: result.validity == .valid,
-            invalidReason: invalidReasonCode(result.validity)
+            invalidReason: invalidReasonCode(result.validity),
+            experimentID: try ExperimentStore.drawing(at: result.startedAt, in: context)?.id
         )
         context.insert(session)
 

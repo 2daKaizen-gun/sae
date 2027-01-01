@@ -260,19 +260,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This permanently deletes %lld test sessions and every score, HRV and tremor record the app saved on this device. Data in the Health app is not affected. This cannot be undone."
+            "value": "This permanently deletes %lld test sessions and every score, constellation, HRV and tremor record the app saved on this device. Data in the Health app is not affected. This cannot be undone."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld件のテストのセッションと、アプリがこの端末に保存したすべての冴え度・心拍変動・手のふるえの記録を完全に削除します。「ヘルスケア」のデータには影響しません。元に戻せません。"
+            "value": "%lld件のテストのセッションと、アプリがこの端末に保存したすべての冴え度・星座・心拍変動・手のふるえの記録を完全に削除します。「ヘルスケア」のデータには影響しません。元に戻せません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "테스트 세션 %lld개와 앱이 이 기기에 저장한 모든 점수·심박 변이도·손떨림 기록을 영구히 지웁니다. 건강 앱의 데이터에는 영향이 없어요. 되돌릴 수 없습니다."
+            "value": "테스트 세션 %lld개와 앱이 이 기기에 저장한 모든 점수·별자리·심박 변이도·손떨림 기록을 영구히 지웁니다. 건강 앱의 데이터에는 영향이 없어요. 되돌릴 수 없습니다."
           }
         }
       }
@@ -388,6 +388,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "측정 기록을 모두 지웠어요."
+          }
+        }
+      }
+    },
+    "data.experiments": {
+      "comment": "Data screen: label for the number of stored experiments (constellations).",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiments"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実験の星座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실험 별자리"
           }
         }
       }

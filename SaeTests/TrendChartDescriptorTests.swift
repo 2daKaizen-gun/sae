@@ -11,10 +11,7 @@ struct TrendChartDescriptorTests {
     let container: ModelContainer
 
     init() throws {
-        container = try ModelContainer(
-            for: PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        container = try MeasurementData.inMemoryContainer()
     }
 
     private func score(_ value: Int, daysAgo: Int) -> DailyScore {

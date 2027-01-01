@@ -15,7 +15,10 @@ extension PVTSession {
 
     /// 밤하늘과 실험 판정이 읽는 값.
     var starSample: StarSample {
-        StarSample(startedAt: startedAt, medianRTms: medianRTms, lapseCount: lapseCount, isValid: isValid)
+        StarSample(
+            startedAt: startedAt, medianRTms: medianRTms, lapseCount: lapseCount, isValid: isValid,
+            experimentID: experimentID
+        )
     }
 
     /// 결과 화면이 받는 모양으로. 시각은 측정 시작을 0으로 본 값이며 **표시에도 계산에도 쓰지 않는다** —

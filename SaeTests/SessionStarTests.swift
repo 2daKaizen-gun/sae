@@ -12,10 +12,7 @@ struct SessionStarTests {
     var context: ModelContext { container.mainContext }
 
     init() throws {
-        container = try ModelContainer(
-            for: PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        container = try MeasurementData.inMemoryContainer()
     }
 
     private static func result(_ outcomes: [TrialOutcome], indices: [Int]? = nil) -> PVTSessionResult {

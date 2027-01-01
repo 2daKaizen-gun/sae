@@ -13,10 +13,7 @@ struct PVTSessionStoreTests {
     var context: ModelContext { container.mainContext }
 
     init() throws {
-        container = try ModelContainer(
-            for: PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        container = try MeasurementData.inMemoryContainer()
     }
 
     /// 유효 세션: 12회 응답(랩스 1). 무효 세션: 응답 2회 + 무응답 10회.
