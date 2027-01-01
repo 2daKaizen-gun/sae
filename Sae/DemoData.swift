@@ -9,6 +9,7 @@ import SaeTiming
 /// - `-homeDemo`: 데모 저장소 + 홈(`-demoStars N`으로 별 수를 조절)
 /// - `-demoExperiment N`(위의 것들과 함께): 기준까지 채운 뒤 실험을 시작해 별 N개(`-demoShape 키`로 모양)
 /// - `-starDemo`: 데모 저장소 + 홈에서 마지막 별의 카드를 연 상태
+/// - `-chooseDemo`: 데모 저장소(기준까지 채움) + 다음 별자리 고르기
 /// - `-resultDemo`: 데모 저장소 + 유효 세션의 결과 화면(`-demoLapses N`·`-demoInvalid`·`-demoNoHistory`로 조절)
 ///
 /// 여러 날의 기록이나 12번을 제때 누른 유효 세션은 실제로 만들기 어렵다. 그래서 시뮬레이터에서
@@ -17,12 +18,13 @@ import SaeTiming
 /// 2. 점수를 손으로 적지 않는다. 가짜 trial을 **실제 저장 경로(`PVTSessionStore`)와 채점기**에 넣어,
 ///    화면의 별·점수·근거(lapse·중앙값)가 서로 맞게 한다. 릴리스 빌드에는 이 파일이 없다.
 enum DemoData {
-    private static let arguments = ["-trendDemo", "-homeDemo", "-resultDemo", "-starDemo"]
+    private static let arguments = ["-trendDemo", "-homeDemo", "-resultDemo", "-starDemo", "-chooseDemo"]
 
     /// 데모 저장소를 쓸지.
     static var isRequested: Bool { arguments.contains(where: CommandLine.arguments.contains) }
     static var opensTrend: Bool { CommandLine.arguments.contains("-trendDemo") }
     static var opensStar: Bool { CommandLine.arguments.contains("-starDemo") }
+    static var opensChooser: Bool { CommandLine.arguments.contains("-chooseDemo") }
     static var opensResult: Bool { CommandLine.arguments.contains("-resultDemo") }
 
     /// 측정 10개 = 연습 별 5 + 기준 별자리의 별 5. 오늘부터 며칠 전인지 · lapse 수 · 가장 빠른 RT(ms). 빠진 날(2, 5, 6, 10일 전)은 빈칸이다.
@@ -44,7 +46,7 @@ enum DemoData {
         // `-demoStars N`: 어제까지 날마다 하나씩, 유효한 측정 N개(하늘이 찼을 때의 모습 확인용).
         let args = CommandLine.arguments
         let experimentStars = value(of: "-demoExperiment").flatMap(Int.init)
-        let starCount = value(of: "-demoStars").flatMap(Int.init) ?? experimentStars.map { 12 + $0 }
+        let starCount = value(of: "-demoStars").flatMap(Int.init) ?? (opensChooser ? 12 : experimentStars.map { 12 + $0 })
         let specs = if args.contains("-demoNoHistory") {
             [(daysAgo: Int, lapses: Int, fastestMs: Double)]()
         } else if let starCount {

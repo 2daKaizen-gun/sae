@@ -104,7 +104,7 @@ struct NightSkyCanvas: View {
 
 extension NightSky {
     /// 별자리 이름 — 화면 언어로 하나만.
-    var constellationName: String { String(localized: String.LocalizationValue(constellation.nameKey)) }
+    var constellationName: String { constellation.name }
 
     /// 별이 어디에 있는지 — "작은곰자리 4번째 별".
     func placeName(of star: Star) -> String {

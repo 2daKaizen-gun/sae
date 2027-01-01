@@ -44,6 +44,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-homeDemo", "-demoExperiment", "9", "-demoShape", "scorpius"]) { $0.buttons["Light today's star"] }
     }
 
+    func testChooser() throws {
+        try audit(["-chooseDemo"]) { $0.navigationBars["Next constellation"] }
+    }
+
     /// 별 카드 — 반쪽 높이로 뜨는 시트라 두 번 점검한다.
     ///
     /// 부분 높이의 시트에서는 내용이 다 들어가도(620pt로 확인) 안의 모든 글자가 "잘림"으로 보고된다. 같은 내용을 끝까지
@@ -132,6 +136,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-homeDemo"] + largestText) { $0.buttons["Light today's star"] }
     }
 
+    func testChooserAtTheLargestTextSize() throws {
+        try audit(["-chooseDemo"] + largestText) { $0.navigationBars["Next constellation"] }
+    }
+
     func testStarCardAtTheLargestTextSize() throws {
         try audit(["-starDemo"] + largestText) { $0.buttons["Done"] }
     }
@@ -161,6 +169,10 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testHomeInDark() throws {
         try auditInDark(["-homeDemo"]) { $0.buttons["Light today's star"] }
+    }
+
+    func testChooserInDark() throws {
+        try auditInDark(["-chooseDemo"]) { $0.navigationBars["Next constellation"] }
     }
 
     func testStarCardInDark() throws {

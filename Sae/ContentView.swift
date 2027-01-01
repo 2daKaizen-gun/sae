@@ -22,6 +22,9 @@ struct ContentView: View {
     /// 첫 실행 안내를 마쳤는가. 한 번 보면 다시 뜨지 않는다.
     @AppStorage("onboarding.completed") private var onboardingCompleted = false
     @State private var isShowingSettings = false
+    @State private var isChoosingNext = false
+    @State private var isConfirmingStop = false
+    @State private var didFailToStop = false
     /// 카드로 보고 있는 별의 측정.
     @State private var selectedStar: PVTSession?
     #if DEBUG
@@ -31,6 +34,7 @@ struct ContentView: View {
     @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
     @Query(sort: \Experiment.startedAt) private var experiments: [Experiment]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -65,6 +69,7 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
+        .sheet(isPresented: $isChoosingNext) { chooser }
         .sheet(item: $selectedStar) { session in
             let sky = NightSky(sessions: sessions, experiments: experiments)
             StarCard(session: session, placeName: sky.star(for: session.id).map(sky.placeName) ?? "")
@@ -92,6 +97,7 @@ struct ContentView: View {
             if CommandLine.arguments.contains("-autointro") { path = [.testIntro] }
             // 데모 인자(`DemoData`): 메모리 전용 데모 데이터로 추이 또는 결과 화면을 바로 연다.
             if DemoData.opensTrend { path = [.trend] }
+            if DemoData.opensChooser { isChoosingNext = true }
             if DemoData.opensStar { selectedStar = sessions.last }
             if DemoData.opensResult { isShowingDemoResult = true }
             #endif
@@ -111,6 +117,14 @@ struct ContentView: View {
         #else
         return false
         #endif
+    }
+
+    private var chooser: some View {
+        #if DEBUG
+        // 데모로 열면 둘 다 고른 모습으로(스크린샷·점검용). 사용자에게는 늘 아무것도 고르지 않은 채로 연다.
+        if DemoData.opensChooser { return NewConstellationView(choice: .idea(.earlierBed), shapeKey: "cygnus") }
+        #endif
+        return NewConstellationView()
     }
 
     /// 하늘 — 로고·날짜와 밤하늘 그림. 화면 폭을 다 쓰고, 어느 모드에서든 어둡다.
@@ -191,6 +205,41 @@ struct ContentView: View {
                 .font(SaeTheme.Typography.metric)
             NoticeText(text: Text(note(for: sky, experiment: experiment)))
             if !sky.stars.isEmpty { NoticeText(text: Text("home.tap_star")) }
+            if didFailToStop { NoticeText(text: Text("home.stop_failed"), isProblem: true) }
+
+            if let experiment, experiment.stoppedAt == nil, !sky.isFull {
+                cardButton("home.stop") { isConfirmingStop = true }
+                    .confirmationDialog(
+                        Text("home.stop_title"), isPresented: $isConfirmingStop, titleVisibility: .visible
+                    ) {
+                        Button(role: .destructive) { stop(experiment) } label: { Text("home.stop_confirm") }
+                        Button(role: .cancel) {} label: { Text("home.stop_cancel") }
+                    } message: {
+                        Text("home.stop_message")
+                    }
+            } else if experiment != nil || sky.isFull {
+                // 기준을 다 채웠거나, 지난 실험이 끝났거나, 그만뒀다 — 다음 실험을 고를 수 있다.
+                cardButton("home.next") { isChoosingNext = true }
+            }
+        }
+    }
+
+    private func cardButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .font(.subheadline)
+    }
+
+    private func stop(_ experiment: Experiment) {
+        do {
+            try ExperimentStore.stop(experiment, in: modelContext)
+            didFailToStop = false
+        } catch {
+            didFailToStop = true
         }
     }
 
