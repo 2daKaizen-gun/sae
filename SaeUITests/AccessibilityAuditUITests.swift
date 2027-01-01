@@ -17,7 +17,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ arguments: [String], appearance: [String] = light, waitFor element: (XCUIApplication) -> XCUIElement) throws {
         let app = FlowUITests.launch(arguments + appearance)
         XCTAssertTrue(element(app).waitForExistence(timeout: 5), "점검할 화면이 떴다")
-        try app.performAccessibilityAudit { issue in
+        try app.auditAccessibility { issue in
             // 유일한 예외 — 내비게이션 바의 시스템 버튼(결과 시트의 "완료")에 대한 Dynamic Type 경고.
             // 바 버튼의 글자 크기는 시스템이 정하고, 큰 글자 크기에서는 길게 누르면 뜨는 Large Content Viewer로
             // 보여 준다. 앱 코드로 키울 수 있는 요소가 아니므로 이 조합(유형 + 내비게이션 바 버튼)만 넘긴다.
@@ -52,7 +52,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTFail("Audit: \(issue.compactDescription) — '\(issue.element?.label ?? "-")'")
             return true
         }
-        try app.performAccessibilityAudit(for: .all.subtracting([.textClipped, .dynamicType]), report)
+        try app.auditAccessibility(for: .all.subtracting([.textClipped, .dynamicType]), report)
 
         let done = app.buttons["Done"]
         XCTAssertGreaterThan(done.frame.minY, app.frame.height * 0.3, "반쪽 높이에서 시작한다")
@@ -60,7 +60,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
         Thread.sleep(forTimeInterval: 1)
         XCTAssertLessThan(done.frame.minY, app.frame.height * 0.2, "시트를 끝까지 올렸다")
-        try app.performAccessibilityAudit(report)
+        try app.auditAccessibility(report)
     }
 
     func testStarCard() throws { try auditStarCard(Self.light) }
@@ -96,7 +96,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         let app = FlowUITests.openSettings(["-homeDemo"] + Self.light)
         app.buttons["Data on this device"].tap()
         XCTAssertTrue(app.buttons["Delete all measurement records"].waitForExistence(timeout: 5))
-        try app.performAccessibilityAudit { issue in
+        try app.auditAccessibility { issue in
             XCTFail("Audit: \(issue.compactDescription) — '\(issue.element?.label ?? "-")'")
             return true
         }
@@ -104,7 +104,7 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     private func auditSettings(_ arguments: [String]) throws {
         let app = FlowUITests.openSettings(["-homeDemo"] + arguments)
-        try app.performAccessibilityAudit { issue in
+        try app.auditAccessibility { issue in
             // `audit`와 같은 예외 — 시스템이 크기를 정하는 바 버튼.
             if issue.auditType == .dynamicType, let label = issue.element?.label,
                app.navigationBars.buttons[label].exists {
@@ -176,5 +176,22 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testTrendInDark() throws {
         try auditInDark(["-trendDemo", "-trendSelect", "3"]) { $0.staticTexts["Trend"] }
+    }
+}
+
+private extension XCUIApplication {
+    /// `performAccessibilityAudit`을 돌리고, **시간 안에 끝나지 못했을 때만** 한 번 더 돌린다.
+    ///
+    /// CI의 막 켜진 시뮬레이터에서 첫 점검이 "Audit failed to complete in time"으로 끝난 적이 있다(#47 머지 뒤의 main).
+    /// 점검을 마치지 못했다는 뜻이지 문제를 찾았다는 뜻이 아니다. 찾은 문제는 `report`가 바로 실패로 남기므로 다시
+    /// 돌려도 없어지지 않고, 두 번째도 끝나지 못하면 실패다.
+    func auditAccessibility(
+        for types: XCUIAccessibilityAuditType = .all, _ report: @escaping (XCUIAccessibilityAuditIssue) -> Bool
+    ) throws {
+        do {
+            try performAccessibilityAudit(for: types, report)
+        } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+            try performAccessibilityAudit(for: types, report)
+        }
     }
 }
