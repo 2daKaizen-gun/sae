@@ -4,7 +4,7 @@
 > 범위는 v1(`ROADMAP.md` §2). 그 너머는 `ROADMAP.md`의 미룬 일로 보내 미리 만들지 않는다(헌법 제7조).
 > 모든 데이터는 **온디바이스**에 남고 서버로 보내지 않는다(제3조).
 
-- **최종 수정:** 2026-10-28 (삭제 정책)
+- **최종 수정:** 2027-01-02 (실험)
 - **저장소:** SwiftData (로컬)
 
 ---
@@ -23,6 +23,7 @@
 erDiagram
     PVTSession ||--|{ PVTTrial : "has trials"
     DailyScore }o--o| PVTSession : "scored from (last valid)"
+    Experiment |o--o{ PVTSession : "experimentID (not a relationship)"
     DailyScore }o--o{ HRVReading : "aggregates"
     DailyScore }o--o{ TremorReading : "aggregates"
 
@@ -40,6 +41,16 @@ erDiagram
         Double calibrationOffsetMs "터치·디스플레이 지연 보정값"
         Bool isValid "false start 과다 등 무효 판정"
         String invalidReason "무효 사유 코드 (유효하면 null)"
+        UUID experimentID "속한 실험 (평소 측정이면 null)"
+    }
+
+    Experiment {
+        UUID id PK
+        String ideaKey "바꿀 것 - 후보 이름 (직접 적었으면 null)"
+        String ownWords "바꿀 것 - 직접 적은 글 (후보면 null)"
+        String shapeKey "별자리 카탈로그의 고정된 키"
+        Date startedAt "이 뒤의 측정만 이 실험의 별"
+        Date stoppedAt "다 채우기 전에 그만둔 시각 (optional)"
     }
 
     PVTTrial {
@@ -102,6 +113,13 @@ erDiagram
 
 `stimulusAt`은 **null일 수 있다**: false start는 자극이 켜지기 전에 누른 것이라 기록할 온셋이 없다. 예정돼 있던 목표 시각을 마치 표시된 것처럼 적으면 없는 측정을 지어내는 셈이 된다(제2조 1항). 벽시계 값(`stimulusAt`·`respondedAt`)은 **사람이 읽기 위한 기록**이고, 반응시간은 단조 시계로 이미 계산돼 저장된다 — 저장된 두 Date를 빼서 RT를 재구성하지 않는다(timing-engine §2).
 
+### `Experiment` — 실험 하나 = 별자리 하나 (v2, 2027-01-02, #48)
+저장하는 것은 **다시 계산할 수 없는 것**뿐이다. 채운 별 수, 완성 여부, 결론은 측정에서 매번 계산한다(`ExperimentVerdict.conclude`) — 저장하면 측정과 어긋날 수 있다(제2조). 기준 별자리(작은곰자리)는 실험이 아니므로 저장하지 않는다.
+
+측정과는 SwiftData 관계가 아니라 **식별자**(`PVTSession.experimentID`)로 잇는다. 관계로 두면 별자리를 지울 때 값이 비워져 그 측정이 "평소 측정"이 되고, 무언가를 바꾼 기간의 값이 기준에 섞인다. 식별자는 별자리가 없어져도 남는다. 측정을 저장할 때(`PVTSessionStore.save`) 그 시각에 그리고 있던 실험을 찾아 적는다 — 테스트 중에는 찾지 않는다(제1조).
+
+규칙은 `ExperimentStore`에 있다: 기준이 있어야 시작하고, 한 번에 하나만 그리며, 다 차거나 그만두면 더 받지 않는다.
+
 ### `HRVReading` — 자율신경/회복 (2~3주차)
 HealthKit(애플워치) 또는 스트레치의 카메라 PPG에서 온 HRV. **HealthKit이 주는 HRV는 SDNN**이라 필드도 `sdnnMs`다(2026-09-29 정정 — 처음엔 RMSSD로 적었으나 HealthKit에 RMSSD 타입은 없다). 카메라 PPG를 도입하면 그때 지표를 다시 정한다. `healthKitSampleID`는 HealthKit 샘플의 UUID로, 같은 샘플을 다시 읽어도 **한 번만 저장**하게 하는 키다(2026-09-29 추가). HRV는 **冴え度에 들어가지 않는 참고 지표**다(score-algorithm §2). `source`로 출처, `isEstimated`로 추정 여부를 명시한다(제2조 3항).
 
@@ -122,7 +140,8 @@ CoreMotion 가속도 약 10초 기록에서 뽑은 생리적 손떨림. 처음 �
 ## 삭제 정책 (2026-10-28, 이슈 #26 — 제3조)
 
 - 사용자는 설정의 **"이 기기의 데이터"** 화면에서(2027-01-01에 홈에서 옮김) 앱이 저장한 기록의 수(세션·하루 점수·HRV·손떨림)를 보고, 확인을 거쳐 **전부 지울 수 있다.**
-- 지우는 대상: `PVTSession`(+ cascade로 `PVTTrial`), `DailyScore`, `HRVReading`, `TremorReading` — **앱이 만든 사본 전부.** 구현은 `MeasurementData.deleteAll`(모델별로 지워 관계 규칙을 따르고, 남은 trial을 한 번 더 정리). 저장에 실패하면 되돌린다(rollback).
+- 지우는 대상: `PVTSession`(+ cascade로 `PVTTrial`), `DailyScore`, `HRVReading`, `TremorReading`, `Experiment` — **앱이 만든 사본 전부.** 구현은 `MeasurementData.deleteAll`(모델별로 지워 관계 규칙을 따르고, 남은 trial을 한 번 더 정리). 저장에 실패하면 되돌린다(rollback).
+- 별자리 하나만 지울 수도 있다(지난 별자리). 그때는 `Experiment`만 지우고 측정·점수·`experimentID`는 남긴다.
 - 지우지 않는 것: **건강 앱(HealthKit)의 데이터** — 앱은 읽기만 했고 쓴 적이 없다. 화면과 확인 창에서 이 사실을 말한다.
 - 설정 플래그(온보딩 완료·HRV 요청 여부)는 측정 기록이 아니라 남긴다.
 - 검증: 앱 테스트(지운 뒤 모든 수 0, 다시 기록 정상), UI 테스트(취소 시 유지, 확인 시 0).
