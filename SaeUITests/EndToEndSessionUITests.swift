@@ -20,17 +20,7 @@ final class EndToEndSessionUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
         app.buttons["Start"].tap()
 
-        // 12번의 자극마다: "TAP!"이 뜨면 패드를 누르고, 꺼질 때까지 기다린다. ISI는 최대 10초.
-        let pad = app.descendants(matching: .any)["touchCatcher"]
-        let lit = app.staticTexts["TAP!"]
-        XCTAssertTrue(pad.waitForExistence(timeout: 5), "테스트 화면의 자극 패드")
-        for round in 1...12 {
-            XCTAssertTrue(lit.waitForExistence(timeout: 15), "자극 \(round)이 켜진다")
-            pad.tap()
-            let off = NSPredicate(format: "exists == false")
-            let gone = expectation(for: off, evaluatedWith: lit)
-            wait(for: [gone], timeout: 5)
-        }
+        respondToEveryStimulus(app)
 
         // 결과: 무효("점수 없음")가 아니라 점수와 사에짱 대사가 있다.
         XCTAssertTrue(app.navigationBars["Result"].waitForExistence(timeout: 10), "12번째 응답 뒤 결과 화면")
@@ -46,5 +36,43 @@ final class EndToEndSessionUITests: XCTestCase {
             .matching(NSPredicate(format: "label ENDSWITH 'practice star 1'")).firstMatch
         XCTAssertTrue(star.waitForExistence(timeout: 5), "홈에 별 하나")
         XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Sae score,'")).firstMatch.exists)
+    }
+
+    /// 백조자리 7/8에서 한 번 더 재면 완성 — 결과 화면에서 완성된 별자리를 열고, 닫으면 결과가 그대로 있다.
+    func testTheLastStarFinishesTheConstellation() {
+        let app = FlowUITests.launch(["-homeDemo", "-demoExperiment", "7", "-hrv.accessRequested", "NO"])
+        XCTAssertTrue(app.staticTexts["7 of 8 stars"].waitForExistence(timeout: 5))
+        app.buttons["Light today's star"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5))
+        app.buttons["Start"].tap()
+        respondToEveryStimulus(app)
+
+        XCTAssertTrue(app.staticTexts["Now star 8 of 8 in Cygnus"].waitForExistence(timeout: 10))
+        app.buttons["See the finished constellation"].tap()
+        XCTAssertTrue(app.navigationBars["Constellation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Usual median"].exists, "결론의 숫자")
+        app.navigationBars["Constellation"].buttons["Done"].tap()
+
+        // 닫았을 때 테스트가 다시 시작되지 않는다.
+        XCTAssertTrue(app.navigationBars["Result"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["touchCatcher"].waitForExistence(timeout: 3))
+        app.navigationBars["Result"].buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["8 of 8 stars"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Draw the next constellation"].exists)
+    }
+
+    /// 자극마다 패드를 누른다 — 사람 대신 반응할 뿐, 측정 엔진은 그대로다.
+    private func respondToEveryStimulus(_ app: XCUIApplication) {
+        // 12번의 자극마다: "TAP!"이 뜨면 패드를 누르고, 꺼질 때까지 기다린다. ISI는 최대 10초.
+        let pad = app.descendants(matching: .any)["touchCatcher"]
+        let lit = app.staticTexts["TAP!"]
+        XCTAssertTrue(pad.waitForExistence(timeout: 5), "테스트 화면의 자극 패드")
+        for round in 1...12 {
+            XCTAssertTrue(lit.waitForExistence(timeout: 15), "자극 \(round)이 켜진다")
+            pad.tap()
+            let off = NSPredicate(format: "exists == false")
+            let gone = expectation(for: off, evaluatedWith: lit)
+            wait(for: [gone], timeout: 5)
+        }
     }
 }

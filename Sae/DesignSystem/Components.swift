@@ -40,6 +40,8 @@ struct BrandRing<Content: View>: View {
 
 /// 남색 면 위의 주 버튼 — 시안 채움, 남색 글자(9.94:1). 화면마다 하나만 쓴다.
 struct NightPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
@@ -47,7 +49,7 @@ struct NightPrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, SaeTheme.Spacing.l)
             .background(SaeTheme.Palette.stimulus, in: RoundedRectangle(cornerRadius: SaeTheme.Radius.button))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .opacity(!isEnabled ? 0.45 : configuration.isPressed ? 0.8 : 1)
             .contentShape(RoundedRectangle(cornerRadius: SaeTheme.Radius.button))
     }
 }

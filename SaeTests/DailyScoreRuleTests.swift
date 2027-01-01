@@ -11,10 +11,7 @@ struct DailyScoreRuleTests {
     var context: ModelContext { container.mainContext }
 
     init() throws {
-        container = try ModelContainer(
-            for: PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        container = try MeasurementData.inMemoryContainer()
     }
 
     /// 오늘 정해진 시각 — 테스트가 실행 시각(예: 자정 직후)에 따라 날짜를 넘지 않게 고정한다.

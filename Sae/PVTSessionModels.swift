@@ -29,6 +29,11 @@ final class PVTSession {
     var isValid: Bool
     /// 무효 사유. "왜 무효인가"에 답할 수 있어야 하므로 판정과 함께 남긴다(제2조 2항).
     var invalidReason: String?
+    /// 이 측정이 속한 실험(`Experiment.id`). 없으면 평소의 측정이다.
+    ///
+    /// 관계가 아니라 식별자로 둔다 — 별자리를 지워도 "무언가를 바꾼 기간의 측정"이라는 사실은 남아야 평소 기준에
+    /// 섞이지 않는다(ROADMAP §3-3).
+    var experimentID: UUID?
 
     @Relationship(deleteRule: .cascade, inverse: \PVTTrial.session)
     var trials: [PVTTrial]
@@ -47,6 +52,7 @@ final class PVTSession {
         calibrationOffsetMs: Double,
         isValid: Bool,
         invalidReason: String?,
+        experimentID: UUID? = nil,
         trials: [PVTTrial] = []
     ) {
         self.id = id
@@ -62,6 +68,7 @@ final class PVTSession {
         self.calibrationOffsetMs = calibrationOffsetMs
         self.isValid = isValid
         self.invalidReason = invalidReason
+        self.experimentID = experimentID
         self.trials = trials
     }
 }

@@ -24,6 +24,9 @@ struct ResultView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
+    @Query private var experiments: [Experiment]
+    /// 방금 다 채운 별자리를 시트로 보고 있는가.
+    @State private var isShowingFinished = false
 
     /// 건강 앱 접근을 한 번 요청했는가. 요청 전에는 이유와 버튼만 보인다(제3조 3항).
     @AppStorage("hrv.accessRequested") private var hrvAccessRequested = false
@@ -77,7 +80,7 @@ struct ResultView: View {
                 RayStarView(shape: shape).frame(width: 150, height: 150)
             }
             if let session = sessions.last(where: { $0.startedAt == result.startedAt }) {
-                let sky = NightSky(sessions: sessions)
+                let sky = NightSky(sessions: sessions, experiments: experiments)
                 if let star = sky.star(for: session.id) {
                     NightSkyCanvas(sky: sky, shapes: sky.shapes(from: sessions), selected: star.id)
                         .frame(maxWidth: 190)
@@ -85,6 +88,7 @@ struct ResultView: View {
                         .font(.subheadline)
                         .foregroundStyle(SaeTheme.Night.text)
                         .fixedSize(horizontal: false, vertical: true)
+                    if finishedJustNow(star, in: sky), !isReview { finishedButton(sky) }
                 }
             }
         }
@@ -93,6 +97,32 @@ struct ResultView: View {
         .padding(SaeTheme.Spacing.l)
         .background { SpaceBackground() }
         .clipShape(RoundedRectangle(cornerRadius: SaeTheme.Radius.card))
+    }
+
+    /// 이 측정이 별자리의 마지막 자리를 채웠는가.
+    private func finishedJustNow(_ star: NightSky.Star, in sky: NightSky) -> Bool {
+        star.place == .constellation(sky.constellation.shape.stars.count - 1)
+    }
+
+    /// 다 채운 별자리로 가는 버튼. 점수가 먼저고, 결론은 사용자가 열 때만 보인다.
+    ///
+    /// 밀어 넣는 화면이 아니라 시트로 연다 — 테스트 화면(`TestView`)은 다시 나타날 때 측정을 시작하므로, 이 화면을
+    /// 덮었다가 돌아오면 안 된다.
+    private func finishedButton(_ sky: NightSky) -> some View {
+        Button { isShowingFinished = true } label: {
+            Text(sky.experimentID == nil ? "home.open" : "home.open_finished")
+        }
+        .buttonStyle(NightPrimaryButtonStyle())
+        .sheet(isPresented: $isShowingFinished) {
+            NavigationStack {
+                ConstellationView(experimentID: sky.experimentID)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button { isShowingFinished = false } label: { Text("result.done") }
+                        }
+                    }
+            }
+        }
     }
 
     private func placedText(_ star: NightSky.Star, in sky: NightSky) -> String {

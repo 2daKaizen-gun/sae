@@ -7,6 +7,9 @@ import SaeTiming
 enum Route: Hashable {
     case timingLab
     case trend
+    /// 별자리 하나. 값이 없으면 기준 별자리.
+    case constellation(UUID?)
+    case pastConstellations
     case testIntro
     case test
 }
@@ -22,6 +25,9 @@ struct ContentView: View {
     /// 첫 실행 안내를 마쳤는가. 한 번 보면 다시 뜨지 않는다.
     @AppStorage("onboarding.completed") private var onboardingCompleted = false
     @State private var isShowingSettings = false
+    @State private var isChoosingNext = false
+    @State private var isConfirmingStop = false
+    @State private var didFailToStop = false
     /// 카드로 보고 있는 별의 측정.
     @State private var selectedStar: PVTSession?
     #if DEBUG
@@ -29,12 +35,14 @@ struct ContentView: View {
     @State private var isShowingDemoResult = false
     #endif
     @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
+    @Query(sort: \Experiment.startedAt) private var experiments: [Experiment]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                let sky = NightSky(sessions: sessions)
+                let sky = NightSky(sessions: sessions, experiments: experiments)
                 VStack(spacing: 0) {
                     skyPanel(sky)
                     skySection(sky)
@@ -58,14 +66,17 @@ struct ContentView: View {
                 switch route {
                 case .timingLab: TimingLabView()
                 case .trend: TrendView()
+                case .constellation(let id): ConstellationView(experimentID: id)
+                case .pastConstellations: PastConstellationsView()
                 case .testIntro: TestIntroView(onStart: { path.append(.test) })
                 case .test: TestView(onDone: { path = [] })
                 }
             }
         }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
+        .sheet(isPresented: $isChoosingNext) { chooser }
         .sheet(item: $selectedStar) { session in
-            let sky = NightSky(sessions: sessions)
+            let sky = NightSky(sessions: sessions, experiments: experiments)
             StarCard(session: session, placeName: sky.star(for: session.id).map(sky.placeName) ?? "")
         }
         // 첫 실행에만 뜬다. 개발용 자동 진입 인자로 띄운 실행에서는 가리지 않는다(시뮬 자동화).
@@ -90,7 +101,9 @@ struct ContentView: View {
             // `-autointro`: 테스트 안내 화면에 바로 진입.
             if CommandLine.arguments.contains("-autointro") { path = [.testIntro] }
             // 데모 인자(`DemoData`): 메모리 전용 데모 데이터로 추이 또는 결과 화면을 바로 연다.
+            if DemoData.opensConstellation { path = [.constellation(experiments.last?.id)] }
             if DemoData.opensTrend { path = [.trend] }
+            if DemoData.opensChooser { isChoosingNext = true }
             if DemoData.opensStar { selectedStar = sessions.last }
             if DemoData.opensResult { isShowingDemoResult = true }
             #endif
@@ -110,6 +123,14 @@ struct ContentView: View {
         #else
         return false
         #endif
+    }
+
+    private var chooser: some View {
+        #if DEBUG
+        // 데모로 열면 둘 다 고른 모습으로(스크린샷·점검용). 사용자에게는 늘 아무것도 고르지 않은 채로 연다.
+        if DemoData.opensChooser { return NewConstellationView(choice: .idea(.earlierBed), shapeKey: "cygnus") }
+        #endif
+        return NewConstellationView()
     }
 
     /// 하늘 — 로고·날짜와 밤하늘 그림. 화면 폭을 다 쓰고, 어느 모드에서든 어둡다.
@@ -155,7 +176,11 @@ struct ContentView: View {
             }
             .buttonStyle(NightPrimaryButtonStyle())
 
-            trendLink
+            VStack(alignment: .leading, spacing: 0) {
+                link("trend.link", to: .trend)
+                // 실험을 시작하기 전에는 지난 별자리가 없다.
+                if !experiments.isEmpty { link("past.title", to: .pastConstellations) }
+            }
 
             #if DEBUG
             if !Self.hidesLabLink {
@@ -174,40 +199,83 @@ struct ContentView: View {
 
     private func constellationCard(_ sky: NightSky) -> some View {
         let places = sky.constellation.shape.stars.count
+        let experiment = sky.experimentID == nil ? nil : experiments.last
         return SaeCard {
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
                 Text(sky.constellationName)
                     .font(SaeTheme.Typography.cardTitle)
                     .accessibilityAddTraits(.isHeader)
-                Text("home.baseline_tag")
-                    .font(SaeTheme.Typography.notice)
-                    .foregroundStyle(SaeTheme.Palette.secondaryText)
+                Group {
+                    if let experiment { Text(verbatim: experiment.changeText) } else { Text("home.baseline_tag") }
+                }
+                .font(SaeTheme.Typography.notice)
+                .foregroundStyle(SaeTheme.Palette.secondaryText)
             }
             Text(String(format: String(localized: "home.star_count"), sky.filledCount, places))
                 .font(SaeTheme.Typography.metric)
-            NoticeText(text: Text(note(for: sky, places: places)))
+            NoticeText(text: Text(note(for: sky, experiment: experiment)))
             if !sky.stars.isEmpty { NoticeText(text: Text("home.tap_star")) }
+            if didFailToStop { NoticeText(text: Text("home.stop_failed"), isProblem: true) }
+
+            if let experiment, experiment.stoppedAt == nil, !sky.isFull {
+                cardButton("home.stop") { isConfirmingStop = true }
+                    .confirmationDialog(
+                        Text("home.stop_title"), isPresented: $isConfirmingStop, titleVisibility: .visible
+                    ) {
+                        Button(role: .destructive) { stop(experiment) } label: { Text("home.stop_confirm") }
+                        Button(role: .cancel) {} label: { Text("home.stop_cancel") }
+                    } message: {
+                        Text("home.stop_message")
+                    }
+            } else if experiment != nil || sky.isFull {
+                // 기준을 다 채웠거나, 지난 실험이 끝났거나, 그만뒀다 — 다음 실험을 고를 수 있다.
+                cardButton(sky.isFull && experiment != nil ? "home.open_finished" : "home.open") {
+                    path = [.constellation(experiment?.id)]
+                }
+                cardButton("home.next") { isChoosingNext = true }
+            }
+        }
+    }
+
+    private func cardButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .font(.subheadline)
+    }
+
+    private func stop(_ experiment: Experiment) {
+        do {
+            try ExperimentStore.stop(experiment, in: modelContext)
+            didFailToStop = false
+        } catch {
+            didFailToStop = true
         }
     }
 
     /// 지금 하늘을 읽는 법 한 줄 — 상태마다 가장 필요한 말 하나만.
-    private func note(for sky: NightSky, places: Int) -> String {
+    private func note(for sky: NightSky, experiment: Experiment?) -> String {
         let hidden = sky.stars.count - sky.visibleStars.count
+        if experiment?.stoppedAt != nil { return String(localized: "home.experiment_stopped") }
+        if experiment != nil, !sky.isFull { return String(localized: "home.experiment_note") }
         if sky.stars.isEmpty { return String(localized: "home.sky_empty") }
-        if sky.practiceCount < sky.practiceGoal {
+        if experiment == nil, sky.practiceCount < sky.practiceGoal {
             return String(format: String(localized: "home.practice_progress"), sky.practiceCount, sky.practiceGoal)
         }
         if hidden > 0 {
             return String(format: String(localized: "home.scattered_note"), SkyLayout.scatteredCount)
         }
-        if sky.filledCount == places { return String(localized: "home.constellation_full") }
+        if sky.isFull { return String(localized: "home.constellation_full") }
         return String(format: String(localized: "home.practice_note"), sky.practiceGoal)
     }
 
-    private var trendLink: some View {
-        NavigationLink(value: Route.trend) {
+    private func link(_ title: LocalizedStringKey, to route: Route) -> some View {
+        NavigationLink(value: route) {
             HStack(spacing: SaeTheme.Spacing.xs) {
-                Text("trend.link").multilineTextAlignment(.leading)
+                Text(title).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
             }
             .frame(minHeight: 44)
@@ -224,5 +292,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: [PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self], inMemory: true)
+        .modelContainer(for: MeasurementData.models, inMemory: true)
 }

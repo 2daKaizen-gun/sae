@@ -17,16 +17,22 @@ struct NightSkyView: View {
             let unit = proxy.size.width / SkyLayout.width
             ZStack {
                 NightSkyCanvas(sky: sky, shapes: shapes, selected: selected)
-
-                ForEach(sky.visibleStars) { star in
-                    Button { onSelect(star.id) } label: {
-                        Color.clear
-                            .frame(width: 44, height: 44)
-                            .contentShape(Circle())
+                    .contentShape(Rectangle())
+                    // 별마다 버튼을 두지 않는다 — 가까이 붙은 별끼리는 44pt 버튼이 서로를 덮는다.
+                    .onTapGesture { place in
+                        if let star = sky.star(near: .init(x: place.x / unit, y: place.y / unit)) { onSelect(star.id) }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text(sky.label(for: star)))
-                    .position(SkyLayout.position(of: star.place, in: sky).scaled(by: unit))
+
+                // 보이지 않는 요소 — VoiceOver·스위치 제어·음성 명령은 별을 하나씩 찾아 누른다.
+                ForEach(sky.visibleStars) { star in
+                    Color.clear
+                        .frame(width: 44, height: 44)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(sky.label(for: star)))
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { onSelect(star.id) }
+                        .position(SkyLayout.position(of: star.place, in: sky).scaled(by: unit))
+                        .allowsHitTesting(false)
                 }
             }
         }
@@ -98,7 +104,7 @@ struct NightSkyCanvas: View {
 
 extension NightSky {
     /// 별자리 이름 — 화면 언어로 하나만.
-    var constellationName: String { String(localized: String.LocalizationValue(constellation.nameKey)) }
+    var constellationName: String { constellation.name }
 
     /// 별이 어디에 있는지 — "작은곰자리 4번째 별".
     func placeName(of star: Star) -> String {

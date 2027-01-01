@@ -15,7 +15,10 @@ extension PVTSession {
 
     /// 밤하늘과 실험 판정이 읽는 값.
     var starSample: StarSample {
-        StarSample(startedAt: startedAt, medianRTms: medianRTms, lapseCount: lapseCount, isValid: isValid)
+        StarSample(
+            startedAt: startedAt, medianRTms: medianRTms, lapseCount: lapseCount, isValid: isValid,
+            experimentID: experimentID
+        )
     }
 
     /// 결과 화면이 받는 모양으로. 시각은 측정 시작을 0으로 본 값이며 **표시에도 계산에도 쓰지 않는다** —
@@ -64,8 +67,21 @@ extension StarShape {
 }
 
 extension NightSky {
-    init(sessions: [PVTSession]) {
-        self.init(measurements: sessions.map { ($0.id, $0.starSample) })
+    /// 지금의 하늘 — 가장 최근 실험의 별자리. 실험이 없으면 기준 별자리다.
+    init(sessions: [PVTSession], experiments: [Experiment]) {
+        self.init(sessions: sessions, experiment: experiments.max { $0.startedAt < $1.startedAt })
+    }
+
+    /// 한 별자리의 하늘. `experiment`가 없으면 기준 별자리다.
+    init(sessions: [PVTSession], experiment: Experiment?) {
+        self.init(
+            measurements: sessions.map { ($0.id, $0.starSample) },
+            experiment: experiment.flatMap { experiment in
+                experiment.constellation.map {
+                    DrawnExperiment(id: experiment.id, startedAt: experiment.startedAt, constellation: $0)
+                }
+            }
+        )
     }
 
     /// 보이는 별들의 모양 — 원자료에서 다시 그린다.

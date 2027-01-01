@@ -40,6 +40,26 @@ public enum ExperimentVerdict: Equatable, Sendable {
     /// 차이가 평소 흔들림 폭보다 크다.
     case differed(ExperimentComparison, direction: Direction)
 
+    /// 견준 숫자. 판단할 만큼 모이지 않았으면 없다.
+    public var comparison: ExperimentComparison? {
+        switch self {
+        case .withinUsualSpread(let comparison), .differed(let comparison, _): comparison
+        case .notEnoughYet: nil
+        }
+    }
+
+    /// 모든 측정에서 한 실험의 결론까지 — 연습 별을 빼고(X1), 시작 전의 평소 별로 기준을 고르고(X2), 견준다(X5).
+    public static func conclude(
+        experiment id: UUID, startedAt: Date, measurements: [StarSample], rules: ExperimentRules = .provisional
+    ) -> ExperimentVerdict {
+        let counted = PracticeSplit.split(measurements, rules: rules).counted
+        return judge(
+            baseline: Baseline.choose(from: counted, before: startedAt, rules: rules),
+            experimentStars: measurements.filter { $0.experimentID == id },
+            rules: rules
+        )
+    }
+
     /// 기준과 실험 별로 결론을 낸다. lapse는 참고로 담기만 하고 결론에 쓰지 않는다.
     ///
     /// - Parameter experimentStars: 이 실험 별자리의 별. 무효 측정은 여기서 다시 거른다.

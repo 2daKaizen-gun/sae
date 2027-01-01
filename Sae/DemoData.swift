@@ -7,7 +7,11 @@ import SaeTiming
 ///
 /// - `-trendDemo`: 데모 저장소 + 추이 화면으로 바로 진입
 /// - `-homeDemo`: 데모 저장소 + 홈(`-demoStars N`으로 별 수를 조절)
+/// - `-demoExperiment N`(위의 것들과 함께): 기준까지 채운 뒤 실험을 시작해 별 N개(`-demoShape 키`로 모양)
 /// - `-starDemo`: 데모 저장소 + 홈에서 마지막 별의 카드를 연 상태
+/// - `-chooseDemo`: 데모 저장소(기준까지 채움) + 다음 별자리 고르기
+/// - `-constellationDemo`: 다 채운 백조자리의 결론. 숫자는 `score-algorithm.md` §8-2의 예시와 같다.
+///   `-demoVerdict within|slower`로 다른 결론, `-demoVerdict stopped`로 그만둔 별자리
 /// - `-resultDemo`: 데모 저장소 + 유효 세션의 결과 화면(`-demoLapses N`·`-demoInvalid`·`-demoNoHistory`로 조절)
 ///
 /// 여러 날의 기록이나 12번을 제때 누른 유효 세션은 실제로 만들기 어렵다. 그래서 시뮬레이터에서
@@ -16,12 +20,14 @@ import SaeTiming
 /// 2. 점수를 손으로 적지 않는다. 가짜 trial을 **실제 저장 경로(`PVTSessionStore`)와 채점기**에 넣어,
 ///    화면의 별·점수·근거(lapse·중앙값)가 서로 맞게 한다. 릴리스 빌드에는 이 파일이 없다.
 enum DemoData {
-    private static let arguments = ["-trendDemo", "-homeDemo", "-resultDemo", "-starDemo"]
+    private static let arguments = ["-trendDemo", "-homeDemo", "-resultDemo", "-starDemo", "-chooseDemo", "-constellationDemo"]
 
     /// 데모 저장소를 쓸지.
     static var isRequested: Bool { arguments.contains(where: CommandLine.arguments.contains) }
     static var opensTrend: Bool { CommandLine.arguments.contains("-trendDemo") }
     static var opensStar: Bool { CommandLine.arguments.contains("-starDemo") }
+    static var opensChooser: Bool { CommandLine.arguments.contains("-chooseDemo") }
+    static var opensConstellation: Bool { CommandLine.arguments.contains("-constellationDemo") }
     static var opensResult: Bool { CommandLine.arguments.contains("-resultDemo") }
 
     /// 측정 10개 = 연습 별 5 + 기준 별자리의 별 5. 오늘부터 며칠 전인지 · lapse 수 · 가장 빠른 RT(ms). 빠진 날(2, 5, 6, 10일 전)은 빈칸이다.
@@ -35,19 +41,19 @@ enum DemoData {
 
     @MainActor
     private static func makeContainer() -> ModelContainer {
-        let container = try! ModelContainer(
-            for: PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        let container = try! MeasurementData.inMemoryContainer()
         let context = container.mainContext
         let today = Calendar.current.startOfDay(for: Date())
+        if opensConstellation {
+            fillConclusion(until: today, in: context)
+            return container
+        }
 
         // `-demoNoHistory`: 기록 없는 상태(첫 측정 대사 확인용).
         // `-demoStars N`: 어제까지 날마다 하나씩, 유효한 측정 N개(하늘이 찼을 때의 모습 확인용).
         let args = CommandLine.arguments
-        let starCount = args.firstIndex(of: "-demoStars").flatMap { i in
-            i + 1 < args.count ? Int(args[i + 1]) : nil
-        }
+        let experimentStars = value(of: "-demoExperiment").flatMap(Int.init)
+        let starCount = value(of: "-demoStars").flatMap(Int.init) ?? (opensChooser ? 12 : experimentStars.map { 12 + $0 })
         let specs = if args.contains("-demoNoHistory") {
             [(daysAgo: Int, lapses: Int, fastestMs: Double)]()
         } else if let starCount {
@@ -57,8 +63,9 @@ enum DemoData {
         } else {
             days
         }
-        for spec in specs where !(opensResult && spec.daysAgo == 0) {
+        for (index, spec) in specs.enumerated() where !(opensResult && spec.daysAgo == 0) {
             guard let day = Calendar.current.date(byAdding: .day, value: -spec.daysAgo, to: today) else { continue }
+            if let experimentStars, index == specs.count - experimentStars { startExperiment(at: day, in: context) }
             // 실제 저장 경로를 그대로 쓴다 — 세션·trial·하루 점수가 앱이 남기는 것과 같은 모양이 된다.
             try! PVTSessionStore.save(
                 result(outcomes: outcomes(lapses: spec.lapses, fastestMs: spec.fastestMs, seed: spec.daysAgo),
@@ -66,9 +73,43 @@ enum DemoData {
                 in: context
             )
         }
+        if experimentStars == 0 { startExperiment(at: today, in: context) }
         // 결과 화면은 방금 끝난 측정이 저장된 상태에서 뜬다. 앱과 같게 저장해 두어 별의 자리가 나오게 한다.
         if opensResult { try! PVTSessionStore.save(sampleResult, in: context) }
         return container
+    }
+
+    /// 실행 인자 바로 뒤의 값.
+    private static func value(of argument: String) -> String? {
+        let args = CommandLine.arguments
+        return args.firstIndex(of: argument).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+    }
+
+    @MainActor
+    private static func startExperiment(at day: Date, in context: ModelContext) {
+        try! ExperimentStore.start(.idea(.earlierBed), shapeKey: value(of: "-demoShape") ?? "cygnus", at: day, in: context)
+    }
+
+    /// 연습 5 + 기준 7 + 백조자리 8. 중앙값은 설계 문서의 계산 예시와 같다(기준 310 ±13.45, 실험 292).
+    @MainActor
+    private static func fillConclusion(until today: Date, in context: ModelContext) {
+        let verdict = value(of: "-demoVerdict")
+        let shift: Double = switch verdict { case "within": 12; case "slower": 45; default: 0 }
+        let usual: [Double] = [350, 340, 345, 335, 330, 290, 300, 310, 330, 300, 320, 310]
+        let trial = [290.0, 295, 288, 300, 292, 285, 297, 292].map { $0 + shift }
+        let medians = usual + (verdict == "stopped" ? Array(trial.prefix(4)) : trial)
+        for (index, median) in medians.enumerated() {
+            guard let day = Calendar.current.date(byAdding: .day, value: index - medians.count, to: today) else { continue }
+            if index == usual.count { startExperiment(at: day, in: context) }
+            // 중앙값에서 위아래로 같은 만큼 벌어진 12개. 가장 느린 하나가 lapse가 되어도 중앙값은 그대로다.
+            var ordered = (0..<12).map { TrialOutcome.valid(reactionTimeMs: median + Double($0 * 2 - 11) * 3) }
+            if index % 3 == 0 { ordered[11] = .lapse(reactionTimeMs: 560) }
+            let outcomes = ordered.indices.map { ordered[($0 * 5 + index) % 12] }
+            try! PVTSessionStore.save(result(outcomes: outcomes, startedAt: morning(of: day)), in: context)
+        }
+        if verdict == "stopped", let experiment = try! context.fetch(FetchDescriptor<Experiment>()).first {
+            try! ExperimentStore.stop(experiment, at: today, in: context)
+        }
     }
 
     /// 12 trial: 응답은 가장 빠른 값에서 8ms씩 느려지고, lapse는 500ms를 넘긴다. 날마다 순서를 섞는다 —
@@ -116,9 +157,7 @@ enum DemoData {
 
     private static func makeSampleResult() -> PVTSessionResult {
         let args = CommandLine.arguments
-        let lapses = args.firstIndex(of: "-demoLapses").flatMap { i in
-            i + 1 < args.count ? Int(args[i + 1]) : nil
-        }.map { min(max($0, 0), 12) } ?? 1
+        let lapses = value(of: "-demoLapses").flatMap(Int.init).map { min(max($0, 0), 12) } ?? 1
         let responses = args.contains("-demoInvalid") ? 3 - min(lapses, 3) : 12 - lapses
         let ordered = (0..<responses).map { TrialOutcome.valid(reactionTimeMs: 255 + Double($0) * 9) }
             + (0..<lapses).map { TrialOutcome.lapse(reactionTimeMs: 540 + Double($0) * 30) }

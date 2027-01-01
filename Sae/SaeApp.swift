@@ -14,9 +14,7 @@ struct SaeApp: App {
                 .environment(\.locale, AppLocale.shown)
                 .onChange(of: appearance, initial: true) { _, chosen in chosen.applyToWindows() }
         }
-        // trial은 세션과의 관계로 함께 담기지만, `DailyScore`·`HRVReading`·`TremorReading`은 세션에서 역참조가
-        // 없어 스키마에 직접 넣어야 한다(data-model).
-        .modelContainer(for: [PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self])
+        .modelContainer(for: MeasurementData.models)
     }
 
     @ViewBuilder

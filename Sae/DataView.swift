@@ -18,6 +18,7 @@ struct DataView: View {
                 SaeCard {
                     MetricRow(title: "data.sessions", value: "\(counts.sessions)")
                     MetricRow(title: "data.daily_scores", value: "\(counts.dailyScores)")
+                    MetricRow(title: "data.experiments", value: "\(counts.experiments)")
                     MetricRow(title: "data.hrv", value: "\(counts.hrvReadings)")
                     MetricRow(title: "data.tremor", value: "\(counts.tremorReadings)")
                     NoticeText(text: Text("data.note"))
@@ -80,5 +81,5 @@ struct DataView: View {
 
 #Preview {
     NavigationStack { DataView() }
-        .modelContainer(for: [PVTSession.self, DailyScore.self, HRVReading.self, TremorReading.self], inMemory: true)
+        .modelContainer(for: MeasurementData.models, inMemory: true)
 }
