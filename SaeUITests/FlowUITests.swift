@@ -106,6 +106,56 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["You stopped this constellation, so it has no conclusion."].exists)
     }
 
+    /// 결론이 무엇이든 완성 화면의 구성과 사에짱의 말이 같다(ROADMAP §3-1). 그만둔 별자리에는 결론이 없다.
+    func testEveryConclusionLooksTheSame() {
+        let headlines = [
+            ("faster", "The difference was larger than your usual spread. Responses were faster in this period."),
+            ("slower", "The difference was larger than your usual spread. Responses were slower in this period."),
+            ("within", "Within your usual spread. These measurements cannot tell the two periods apart."),
+        ]
+        var layouts: [[String]] = []
+        for (verdict, headline) in headlines {
+            let app = Self.launch(["-constellationDemo", "-demoVerdict", verdict])
+            XCTAssertTrue(app.staticTexts[headline].waitForExistence(timeout: 5), verdict)
+            // 숫자와 결론 문장을 뺀 나머지 글은 결론과 상관없이 같아야 한다.
+            layouts.append(app.staticTexts.allElementsBoundByIndex.map(\.label).filter {
+                $0 != headline && $0.rangeOfCharacter(from: .decimalDigits) == nil
+            })
+            XCTAssertTrue(layouts.last!.contains { $0.contains("whatever the conclusion is") }, "사에짱의 말")
+            app.terminate()
+        }
+        XCTAssertEqual(layouts[0], layouts[1])
+        XCTAssertEqual(layouts[0], layouts[2])
+
+        let stopped = Self.launch(["-constellationDemo", "-demoVerdict", "stopped"])
+        XCTAssertTrue(stopped.staticTexts["You stopped this constellation, so it has no conclusion."].waitForExistence(timeout: 5))
+        XCTAssertFalse(stopped.staticTexts["Usual median"].exists)
+    }
+
+    /// 지난 별자리에서 하나를 지우면 목록에서 사라지고, 홈은 작은곰자리로 돌아간다.
+    func testDeletingAConstellationFromTheList() {
+        let app = Self.launch(["-homeDemo", "-demoExperiment", "8"])
+        XCTAssertTrue(app.staticTexts["8 of 8 stars"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        app.buttons["Your constellations"].tap()
+        let cygnus = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Cygnus'")).firstMatch
+        XCTAssertTrue(cygnus.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ursa Minor'")).firstMatch.exists)
+        cygnus.tap()
+
+        let delete = app.buttons["Delete this constellation"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        while !delete.isHittable { app.swipeUp() }
+        delete.tap()
+        XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 5))
+        app.buttons["Delete"].tap()
+
+        XCTAssertTrue(app.navigationBars["Your constellations"].waitForExistence(timeout: 5), "목록으로 돌아온다")
+        XCTAssertTrue(cygnus.waitForNonExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["7 of 7 stars"].waitForExistence(timeout: 5))
+    }
+
     /// 첫 실행: 온보딩 → 시작하기 → 홈 → 오늘의 별 띄우기 → 안내 화면.
     func testFirstRunOnboardingLeadsToTheInstructions() {
         let app = Self.launch(["-resetOnboarding"])

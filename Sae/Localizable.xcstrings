@@ -47,6 +47,443 @@
         }
       }
     },
+    "conclusion.baseline_median": {
+      "comment": "Row: baseline median.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual median"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの中央値"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 중앙값"
+          }
+        }
+      }
+    },
+    "conclusion.baseline_note": {
+      "comment": "Explains the baseline constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These are seven measurements with nothing changed. The next constellation is compared with your usual values and their spread."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何も変えずに測った7回です。次の星座の結論は、ふだんの測定とその揺れに照らして出します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아무것도 바꾸지 않은 7번의 측정이에요. 다음 별자리의 결론은 평소의 측정과 이 흔들림에 견주어 내요."
+          }
+        }
+      }
+    },
+    "conclusion.chart_note": {
+      "comment": "Explains the comparison chart.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each dot is one measurement, the upright bar is the median, and the grey band is your usual spread."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点ひとつが測定一回、縦の線が中央値、灰色の帯がふだんの揺れです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점 하나가 측정 한 번, 세로 막대가 중앙값, 회색 띠가 평소 흔들림이에요."
+          }
+        }
+      }
+    },
+    "conclusion.chart_title": {
+      "comment": "Title of the comparison chart.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Median reaction time of each measurement (ms)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測定ごとの反応時間の中央値（ms）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "측정마다의 반응시간 중앙값 (ms)"
+          }
+        }
+      }
+    },
+    "conclusion.difference": {
+      "comment": "Row: experiment minus baseline.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difference"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "差"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차이"
+          }
+        }
+      }
+    },
+    "conclusion.experiment": {
+      "comment": "Chart row: experiment period.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実験"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실험"
+          }
+        }
+      }
+    },
+    "conclusion.experiment_median": {
+      "comment": "Row: experiment median.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experiment median"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実験の中央値"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실험 중앙값"
+          }
+        }
+      }
+    },
+    "conclusion.faster": {
+      "comment": "Conclusion: differed, faster.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The difference was larger than your usual spread. Responses were faster in this period."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの揺れより大きな違いがありました。この期間は反応が速めでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 흔들림보다 크게 달랐어요. 이 기간에는 반응이 더 빨랐어요."
+          }
+        }
+      }
+    },
+    "conclusion.lapses": {
+      "comment": "Row: mean lapses, usual to experiment. Not used in the conclusion.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mean lapses (reference)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ラプスの平均（参考）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "랩스 평균 (참고)"
+          }
+        }
+      }
+    },
+    "conclusion.not_a_cause": {
+      "comment": "Says the conclusion is not causal.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This does not show that the change was the cause. Something else may have happened in that period, or you may have measured at other times of day."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変えたことが原因だとは言い切れません。その期間に別のことが重なったり、測る時間帯が違っていたりしたかもしれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바꾼 것이 원인이라고 단정할 수는 없어요. 그 기간에 다른 일이 겹쳤거나 재는 시간대가 달랐을 수도 있어요."
+          }
+        }
+      }
+    },
+    "conclusion.not_enough": {
+      "comment": "Conclusion: not enough measurements.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are not enough measurements to say yet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ判断できるほど集まっていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 판단할 만큼 모이지 않았어요."
+          }
+        }
+      }
+    },
+    "conclusion.rule": {
+      "comment": "Explains the provisional rule.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A difference counts when it is larger than your usual spread (the standard deviation). This is a provisional rule of ours, not a published threshold."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "差がふだんの揺れ（標準偏差）より大きければ「違いがあった」とします。出典のある基準ではなく、仮に決めたルールです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차이가 평소 흔들림(표준편차)보다 크면 '달랐다'고 봐요. 출처가 있는 기준이 아니라 임시로 정한 규칙이에요."
+          }
+        }
+      }
+    },
+    "conclusion.slower": {
+      "comment": "Conclusion: differed, slower.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The difference was larger than your usual spread. Responses were slower in this period."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの揺れより大きな違いがありました。この期間は反応が遅めでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 흔들림보다 크게 달랐어요. 이 기간에는 반응이 더 느렸어요."
+          }
+        }
+      }
+    },
+    "conclusion.source_first": {
+      "comment": "Where the baseline comes from: first constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your usual values are the %lld measurements of Ursa Minor."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの値は、こぐま座の測定%lld件です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 값은 작은곰자리의 측정 %lld개예요."
+          }
+        }
+      }
+    },
+    "conclusion.source_recent": {
+      "comment": "Where the baseline comes from: recent usual stars.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your usual values are the latest %lld measurements before you started."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの値は、始める前の最近の測定%lld件です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 값은 시작하기 전 가장 최근 측정 %lld개예요."
+          }
+        }
+      }
+    },
+    "conclusion.spread": {
+      "comment": "Row: standard deviation of the baseline.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual spread"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの揺れ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 흔들림"
+          }
+        }
+      }
+    },
+    "conclusion.stale": {
+      "comment": "Shown when the baseline is stale.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The usual measurements used here are more than four weeks old. Your usual values may have changed since."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比べたふだんの測定は4週間より前のものです。その間にふだんの値が変わったかもしれません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비교한 평소 측정이 4주보다 오래됐어요. 그사이 평소의 값이 달라졌을 수 있어요."
+          }
+        }
+      }
+    },
+    "conclusion.usual": {
+      "comment": "Chart row: usual period.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだん"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소"
+          }
+        }
+      }
+    },
+    "conclusion.within": {
+      "comment": "Conclusion: within the usual spread.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Within your usual spread. These measurements cannot tell the two periods apart."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふだんの揺れの範囲内です。この測定では違いを見分けられません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "평소 흔들림 안이에요. 이 측정으로는 차이를 가릴 수 없어요."
+          }
+        }
+      }
+    },
     "constellation.cygnus": {
       "comment": "Name of a constellation in the catalogue (Cygnus).",
       "localizations": {
@@ -204,6 +641,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "작은곰자리"
+          }
+        }
+      }
+    },
+    "constellation_view.delete": {
+      "comment": "Deletes one experiment.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この星座を削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 별자리 지우기"
+          }
+        }
+      }
+    },
+    "constellation_view.delete_message": {
+      "comment": "Confirmation message for deleting one experiment.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your measurements and scores stay. They were made while something was different, so they never count as your usual ones. This cannot be undone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測定とスコアは残ります。ただし、何かを変えていた期間の測定なので、ふだんの基準には入りません。元に戻せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "측정과 점수는 남아요. 다만 무언가를 바꾼 기간의 측정이라, 평소 기준에는 들어가지 않아요. 되돌릴 수 없습니다."
+          }
+        }
+      }
+    },
+    "constellation_view.delete_title": {
+      "comment": "Confirmation title.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this constellation?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この星座を削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 별자리를 지울까요?"
+          }
+        }
+      }
+    },
+    "constellation_view.title": {
+      "comment": "Title of the page for one constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별자리"
           }
         }
       }
@@ -825,6 +1354,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "다음 별자리 그리기"
+          }
+        }
+      }
+    },
+    "home.open": {
+      "comment": "Opens the page of the current constellation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See this constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この星座を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 별자리 보기"
+          }
+        }
+      }
+    },
+    "home.open_finished": {
+      "comment": "Opens the finished constellation with its conclusion.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the finished constellation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成した星座を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완성된 별자리 보기"
           }
         }
       }
@@ -1883,6 +2458,75 @@
           "stringUnit": {
             "state": "translated",
             "value": "무엇을 재나요"
+          }
+        }
+      }
+    },
+    "past.drawing": {
+      "comment": "Status of the constellation being drawn.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "being drawn"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描いている途中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그리는 중"
+          }
+        }
+      }
+    },
+    "past.title": {
+      "comment": "Link and title: list of past constellations.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your constellations"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これまでの星座"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지난 별자리"
+          }
+        }
+      }
+    },
+    "past.unfinished": {
+      "comment": "Status of a constellation that was stopped.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unfinished"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未完成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미완성"
           }
         }
       }
@@ -3562,6 +4206,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "사에 점수 %1$lld점, 랩스 %2$lld번. 반응이 조금 늦은 편이었어요. 가볍게 스트레칭하고 다시 시작해 볼까요?"
+          }
+        }
+      }
+    },
+    "voice.finished.0": {
+      "comment": "Saechan's line for a finished constellation. The same for every conclusion.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your constellation is complete. It is completed the same way whatever the conclusion is. Take a breath and have a slow look around."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星座が完成しました。結論がどうであっても、星座は同じように完成します。ひと息ついて、ゆっくり眺めてみてくださいね。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "별자리가 완성됐어요. 결론이 무엇이든 별자리는 똑같이 완성돼요. 잠깐 숨을 고르고, 천천히 둘러보세요."
           }
         }
       }

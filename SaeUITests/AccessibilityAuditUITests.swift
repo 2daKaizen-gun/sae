@@ -48,6 +48,21 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-chooseDemo"]) { $0.navigationBars["Next constellation"] }
     }
 
+    func testFinishedConstellation() throws {
+        try audit(["-constellationDemo"]) { $0.navigationBars["Constellation"] }
+    }
+
+    func testPastConstellations() throws {
+        let app = FlowUITests.launch(["-homeDemo", "-demoExperiment", "3"] + Self.light)
+        app.swipeUp()
+        app.buttons["Your constellations"].tap()
+        XCTAssertTrue(app.navigationBars["Your constellations"].waitForExistence(timeout: 5))
+        try app.auditAccessibility { issue in
+            XCTFail("Audit: \(issue.compactDescription) — '\(issue.element?.label ?? "-")'")
+            return true
+        }
+    }
+
     /// 별 카드 — 반쪽 높이로 뜨는 시트라 두 번 점검한다.
     ///
     /// 부분 높이의 시트에서는 내용이 다 들어가도(620pt로 확인) 안의 모든 글자가 "잘림"으로 보고된다. 같은 내용을 끝까지
@@ -140,6 +155,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(["-chooseDemo"] + largestText) { $0.navigationBars["Next constellation"] }
     }
 
+    func testFinishedConstellationAtTheLargestTextSize() throws {
+        try audit(["-constellationDemo"] + largestText) { $0.navigationBars["Constellation"] }
+    }
+
     func testStarCardAtTheLargestTextSize() throws {
         try audit(["-starDemo"] + largestText) { $0.buttons["Done"] }
     }
@@ -173,6 +192,10 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     func testChooserInDark() throws {
         try auditInDark(["-chooseDemo"]) { $0.navigationBars["Next constellation"] }
+    }
+
+    func testFinishedConstellationInDark() throws {
+        try auditInDark(["-constellationDemo"]) { $0.navigationBars["Constellation"] }
     }
 
     func testStarCardInDark() throws {

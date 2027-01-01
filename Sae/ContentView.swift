@@ -7,6 +7,9 @@ import SaeTiming
 enum Route: Hashable {
     case timingLab
     case trend
+    /// 별자리 하나. 값이 없으면 기준 별자리.
+    case constellation(UUID?)
+    case pastConstellations
     case testIntro
     case test
 }
@@ -63,6 +66,8 @@ struct ContentView: View {
                 switch route {
                 case .timingLab: TimingLabView()
                 case .trend: TrendView()
+                case .constellation(let id): ConstellationView(experimentID: id)
+                case .pastConstellations: PastConstellationsView()
                 case .testIntro: TestIntroView(onStart: { path.append(.test) })
                 case .test: TestView(onDone: { path = [] })
                 }
@@ -96,6 +101,7 @@ struct ContentView: View {
             // `-autointro`: 테스트 안내 화면에 바로 진입.
             if CommandLine.arguments.contains("-autointro") { path = [.testIntro] }
             // 데모 인자(`DemoData`): 메모리 전용 데모 데이터로 추이 또는 결과 화면을 바로 연다.
+            if DemoData.opensConstellation { path = [.constellation(experiments.last?.id)] }
             if DemoData.opensTrend { path = [.trend] }
             if DemoData.opensChooser { isChoosingNext = true }
             if DemoData.opensStar { selectedStar = sessions.last }
@@ -170,7 +176,11 @@ struct ContentView: View {
             }
             .buttonStyle(NightPrimaryButtonStyle())
 
-            trendLink
+            VStack(alignment: .leading, spacing: 0) {
+                link("trend.link", to: .trend)
+                // 실험을 시작하기 전에는 지난 별자리가 없다.
+                if !experiments.isEmpty { link("past.title", to: .pastConstellations) }
+            }
 
             #if DEBUG
             if !Self.hidesLabLink {
@@ -219,6 +229,9 @@ struct ContentView: View {
                     }
             } else if experiment != nil || sky.isFull {
                 // 기준을 다 채웠거나, 지난 실험이 끝났거나, 그만뒀다 — 다음 실험을 고를 수 있다.
+                cardButton(sky.isFull && experiment != nil ? "home.open_finished" : "home.open") {
+                    path = [.constellation(experiment?.id)]
+                }
                 cardButton("home.next") { isChoosingNext = true }
             }
         }
@@ -259,10 +272,10 @@ struct ContentView: View {
         return String(format: String(localized: "home.practice_note"), sky.practiceGoal)
     }
 
-    private var trendLink: some View {
-        NavigationLink(value: Route.trend) {
+    private func link(_ title: LocalizedStringKey, to route: Route) -> some View {
+        NavigationLink(value: route) {
             HStack(spacing: SaeTheme.Spacing.xs) {
-                Text("trend.link").multilineTextAlignment(.leading)
+                Text(title).multilineTextAlignment(.leading)
                 Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
             }
             .frame(minHeight: 44)

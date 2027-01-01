@@ -45,7 +45,7 @@ public struct NightSky: Equatable, Sendable {
     /// 그리고 있는(또는 마지막으로 그린) 별자리.
     public let constellation: CatalogConstellation
     /// 이 하늘의 모든 별, 시간순.
-    public let stars: [Star]
+    public private(set) var stars: [Star]
     /// 이 하늘이 그리는 실험. 없으면 기준 별자리다.
     public let experimentID: UUID?
     /// 연습 별이 몇 개 필요한지.
@@ -89,6 +89,13 @@ public struct NightSky: Equatable, Sendable {
     /// 별자리에서 채워진 자리 수.
     public var filledCount: Int {
         stars.count { if case .constellation = $0.place { true } else { false } }
+    }
+
+    /// 흩어진 별을 뺀 하늘 — 별자리 하나만 따로 볼 때.
+    public var constellationOnly: NightSky {
+        var sky = self
+        sky.stars.removeAll { if case .scattered = $0.place { true } else { false } }
+        return sky
     }
 
     /// 별자리의 자리가 모두 찼는가.

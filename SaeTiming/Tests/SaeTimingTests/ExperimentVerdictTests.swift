@@ -141,5 +141,11 @@ struct ExperimentVerdictTests {
         guard case .differed(let comparison, .faster) = verdict else { Issue.record("달랐다·빨라짐이어야 한다: \(verdict)"); return }
         #expect(comparison.experimentMedianRTms == 292)
         #expect(comparison.differenceMs == -18)
+
+        // 앱은 모든 측정을 한꺼번에 넘긴다. 같은 결론이어야 한다.
+        #expect(ExperimentVerdict.conclude(
+            experiment: id, startedAt: Date(timeIntervalSince1970: 1_800_000_000 + 13 * 86_400),
+            measurements: (trial + usual + practice)
+        ) == verdict)
     }
 }

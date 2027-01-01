@@ -96,6 +96,7 @@ struct NightSkyTests {
         let full = Self.experimentSky(constellation, stars: places, after: 2)
         #expect(full.isFull)
         #expect(full.stars.map(\.place) == (0..<places).map(NightSky.Place.constellation) + [.scattered(0), .scattered(1)])
+        #expect(full.constellationOnly.stars == Array(full.stars.prefix(places)))
     }
 
     /// 지운 실험의 별은 기준 하늘에 평소 별로 나타나지 않는다.

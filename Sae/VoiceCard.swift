@@ -17,27 +17,8 @@ struct VoiceCard: View {
     @Query private var scores: [DailyScore]
 
     var body: some View {
-        HStack(alignment: .top, spacing: SaeTheme.Spacing.m) {
-            SaeAvatar()
-            VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
-                Text("voice.name")
-                    .font(SaeTheme.Typography.sectionTitle)
-                    .foregroundStyle(SaeTheme.Palette.secondaryText)
-                // 말풍선 — 왼쪽 위 모서리만 작게 해 사에짱 쪽에서 나온 말로 보이게 한다.
-                Text(Self.text(for: line))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, SaeTheme.Spacing.l)
-                    .padding(.vertical, SaeTheme.Spacing.m)
-                    .background(SaeTheme.Palette.surface, in: Self.bubble)
-                    .overlay(Self.bubble.strokeBorder(SaeTheme.Palette.hairline, lineWidth: 1))
-            }
-        }
-        .accessibilityElement(children: .combine)
+        VoiceBubble(text: Self.text(for: line))
     }
-
-    private static let bubble = UnevenRoundedRectangle(
-        topLeadingRadius: 4, bottomLeadingRadius: 18, bottomTrailingRadius: 18, topTrailingRadius: 18
-    )
 
     private var line: VoiceLine {
         let facts = SaeScorer.score(from: result.summary, validity: result.validity).map(VoiceLine.Facts.init)
@@ -81,6 +62,34 @@ struct VoiceCard: View {
         guard let facts = line.facts else { return template }
         return String(format: template, facts.score, facts.lapseCount)
     }
+}
+
+/// 사에짱의 말 한 줄 — 얼굴과 말풍선.
+struct VoiceBubble: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: SaeTheme.Spacing.m) {
+            SaeAvatar()
+            VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
+                Text("voice.name")
+                    .font(SaeTheme.Typography.sectionTitle)
+                    .foregroundStyle(SaeTheme.Palette.secondaryText)
+                // 말풍선 — 왼쪽 위 모서리만 작게 해 사에짱 쪽에서 나온 말로 보이게 한다.
+                Text(text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, SaeTheme.Spacing.l)
+                    .padding(.vertical, SaeTheme.Spacing.m)
+                    .background(SaeTheme.Palette.surface, in: Self.bubble)
+                    .overlay(Self.bubble.strokeBorder(SaeTheme.Palette.hairline, lineWidth: 1))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private static let bubble = UnevenRoundedRectangle(
+        topLeadingRadius: 4, bottomLeadingRadius: 18, bottomTrailingRadius: 18, topTrailingRadius: 18
+    )
 }
 
 /// 사에짱 얼굴 자리 — 남색 원 안의 고리와 시안 점(앱 아이콘과 같은 모양). 장식이라 VoiceOver는 건너뛴다.
