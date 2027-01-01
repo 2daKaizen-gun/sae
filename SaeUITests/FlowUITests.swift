@@ -62,6 +62,19 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(star.waitForExistence(timeout: 5))
     }
 
+    /// 오리온 허리띠의 세 별은 44pt보다 가까이 붙어 있다. 그래도 화면을 누르면 누른 별의 카드가 열린다.
+    func testStarsCloseTogetherCanBeTappedApart() {
+        let app = Self.launch(["-homeDemo", "-demoExperiment", "11", "-demoShape", "orion"])
+        for number in 4...6 {
+            let star = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'star \(number) of Orion'")).firstMatch
+            XCTAssertTrue(star.waitForExistence(timeout: 5))
+            star.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            XCTAssertTrue(app.staticTexts["star \(number) of Orion"].waitForExistence(timeout: 5), "누른 별의 카드")
+            app.buttons["Done"].tap()
+            XCTAssertTrue(app.buttons["Done"].waitForNonExistence(timeout: 5))
+        }
+    }
+
     /// 첫 실행: 온보딩 → 시작하기 → 홈 → 오늘의 별 띄우기 → 안내 화면.
     func testFirstRunOnboardingLeadsToTheInstructions() {
         let app = Self.launch(["-resetOnboarding"])

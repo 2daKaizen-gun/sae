@@ -29,12 +29,13 @@ struct ContentView: View {
     @State private var isShowingDemoResult = false
     #endif
     @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
+    @Query(sort: \Experiment.startedAt) private var experiments: [Experiment]
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                let sky = NightSky(sessions: sessions)
+                let sky = NightSky(sessions: sessions, experiments: experiments)
                 VStack(spacing: 0) {
                     skyPanel(sky)
                     skySection(sky)
@@ -65,7 +66,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $isShowingSettings) { SettingsView() }
         .sheet(item: $selectedStar) { session in
-            let sky = NightSky(sessions: sessions)
+            let sky = NightSky(sessions: sessions, experiments: experiments)
             StarCard(session: session, placeName: sky.star(for: session.id).map(sky.placeName) ?? "")
         }
         // 첫 실행에만 뜬다. 개발용 자동 진입 인자로 띄운 실행에서는 가리지 않는다(시뮬 자동화).
@@ -174,33 +175,38 @@ struct ContentView: View {
 
     private func constellationCard(_ sky: NightSky) -> some View {
         let places = sky.constellation.shape.stars.count
+        let experiment = sky.experimentID == nil ? nil : experiments.last
         return SaeCard {
             VStack(alignment: .leading, spacing: SaeTheme.Spacing.xs) {
                 Text(sky.constellationName)
                     .font(SaeTheme.Typography.cardTitle)
                     .accessibilityAddTraits(.isHeader)
-                Text("home.baseline_tag")
-                    .font(SaeTheme.Typography.notice)
-                    .foregroundStyle(SaeTheme.Palette.secondaryText)
+                Group {
+                    if let experiment { Text(verbatim: experiment.changeText) } else { Text("home.baseline_tag") }
+                }
+                .font(SaeTheme.Typography.notice)
+                .foregroundStyle(SaeTheme.Palette.secondaryText)
             }
             Text(String(format: String(localized: "home.star_count"), sky.filledCount, places))
                 .font(SaeTheme.Typography.metric)
-            NoticeText(text: Text(note(for: sky, places: places)))
+            NoticeText(text: Text(note(for: sky, experiment: experiment)))
             if !sky.stars.isEmpty { NoticeText(text: Text("home.tap_star")) }
         }
     }
 
     /// 지금 하늘을 읽는 법 한 줄 — 상태마다 가장 필요한 말 하나만.
-    private func note(for sky: NightSky, places: Int) -> String {
+    private func note(for sky: NightSky, experiment: Experiment?) -> String {
         let hidden = sky.stars.count - sky.visibleStars.count
+        if experiment?.stoppedAt != nil { return String(localized: "home.experiment_stopped") }
+        if experiment != nil, !sky.isFull { return String(localized: "home.experiment_note") }
         if sky.stars.isEmpty { return String(localized: "home.sky_empty") }
-        if sky.practiceCount < sky.practiceGoal {
+        if experiment == nil, sky.practiceCount < sky.practiceGoal {
             return String(format: String(localized: "home.practice_progress"), sky.practiceCount, sky.practiceGoal)
         }
         if hidden > 0 {
             return String(format: String(localized: "home.scattered_note"), SkyLayout.scatteredCount)
         }
-        if sky.filledCount == places { return String(localized: "home.constellation_full") }
+        if sky.isFull { return String(localized: "home.constellation_full") }
         return String(format: String(localized: "home.practice_note"), sky.practiceGoal)
     }
 

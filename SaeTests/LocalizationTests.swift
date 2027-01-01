@@ -68,6 +68,16 @@ struct LocalizationTests {
         }
     }
 
+    /// 실험 후보도 키로만 연결되어 있다.
+    @Test func everyExperimentIdeaHasATitleInAllThreeLanguages() {
+        for language in Self.languages {
+            let titles = Self.strings("Localizable", language)
+            for idea in ExperimentIdea.allCases {
+                #expect(titles[idea.titleKey] != nil, "\(language): \(idea.titleKey)")
+            }
+        }
+    }
+
     /// 형식 지정자 하나 — 몇 번째 인자에, 어떤 종류·정밀도로 들어가는가.
     struct Specifier: Equatable, Comparable, CustomStringConvertible {
         let position: Int

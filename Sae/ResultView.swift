@@ -24,6 +24,7 @@ struct ResultView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(sort: \PVTSession.startedAt) private var sessions: [PVTSession]
+    @Query private var experiments: [Experiment]
 
     /// 건강 앱 접근을 한 번 요청했는가. 요청 전에는 이유와 버튼만 보인다(제3조 3항).
     @AppStorage("hrv.accessRequested") private var hrvAccessRequested = false
@@ -77,7 +78,7 @@ struct ResultView: View {
                 RayStarView(shape: shape).frame(width: 150, height: 150)
             }
             if let session = sessions.last(where: { $0.startedAt == result.startedAt }) {
-                let sky = NightSky(sessions: sessions)
+                let sky = NightSky(sessions: sessions, experiments: experiments)
                 if let star = sky.star(for: session.id) {
                     NightSkyCanvas(sky: sky, shapes: sky.shapes(from: sessions), selected: star.id)
                         .frame(maxWidth: 190)

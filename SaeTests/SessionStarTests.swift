@@ -64,7 +64,7 @@ struct SessionStarTests {
     @Test func anInvalidSessionIsNeitherAStarNorAScore() throws {
         let session = try saved(PVTSessionStoreTests.result(valid: false))
         #expect(session.saeScore == nil)
-        #expect(NightSky(sessions: [session]).stars.isEmpty)
+        #expect(NightSky(sessions: [session], experiments: []).stars.isEmpty)
     }
 
     /// 같은 날 두 번 재면 하루 점수는 하나지만 별은 둘이다.
@@ -73,6 +73,6 @@ struct SessionStarTests {
         try PVTSessionStore.save(PVTSessionStoreTests.result(valid: true, startedAt: now), in: context)
         try PVTSessionStore.save(PVTSessionStoreTests.result(valid: true, startedAt: now.addingTimeInterval(1)), in: context)
         #expect(try context.fetchCount(FetchDescriptor<DailyScore>()) == 1)
-        #expect(NightSky(sessions: try context.fetch(FetchDescriptor<PVTSession>())).stars.count == 2)
+        #expect(NightSky(sessions: try context.fetch(FetchDescriptor<PVTSession>()), experiments: []).stars.count == 2)
     }
 }

@@ -553,6 +553,121 @@
         }
       }
     },
+    "experiment.idea.earlierBed": {
+      "comment": "Experiment idea: what the user changes. Shown as a name, not as advice.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Going to bed 30 minutes earlier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30分早く布団に入る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30분 일찍 눕기"
+          }
+        }
+      }
+    },
+    "experiment.idea.noAfternoonCoffee": {
+      "comment": "Experiment idea: what the user changes. Shown as a name, not as advice.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No coffee in the afternoon"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "午後のコーヒーをやめる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오후 커피 끊기"
+          }
+        }
+      }
+    },
+    "experiment.idea.screensOff": {
+      "comment": "Experiment idea: what the user changes. Shown as a name, not as advice.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No screens before bed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寝る前に画面を見ない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자기 전 화면 끄기"
+          }
+        }
+      }
+    },
+    "experiment.idea.shortNap": {
+      "comment": "Experiment idea: what the user changes. Shown as a name, not as advice.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short nap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い昼寝"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "짧은 낮잠"
+          }
+        }
+      }
+    },
+    "experiment.idea.walkAfterLunch": {
+      "comment": "Experiment idea: what the user changes. Shown as a name, not as advice.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A 10-minute walk after lunch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昼食後に10分散歩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점심 뒤 10분 산책"
+          }
+        }
+      }
+    },
     "home.baseline_tag": {
       "comment": "Tag next to the name of the first constellation.",
       "localizations": {
@@ -595,6 +710,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "자리를 모두 채웠어요. 이제부터의 별은 별자리 밖에 흩어져요."
+          }
+        }
+      }
+    },
+    "home.experiment_note": {
+      "comment": "Home card while an experiment's constellation is being drawn.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only measurements made after you started become stars here."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始めたあとの測定だけが、この星座の星になります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작한 뒤의 측정만 이 별자리의 별이 돼요."
+          }
+        }
+      }
+    },
+    "home.experiment_stopped": {
+      "comment": "Home card when the latest experiment was stopped before it was full.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stopped this constellation, so it has no conclusion."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "途中でやめた星座です。結論は出しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그만둔 별자리예요. 결론은 내지 않아요."
           }
         }
       }

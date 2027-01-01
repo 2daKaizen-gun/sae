@@ -46,6 +46,17 @@ enum ExperimentIdea: String, CaseIterable {
     case screensOff
 }
 
+extension ExperimentIdea {
+    /// 화면 언어로 된 이름.
+    var title: String { String(localized: String.LocalizationValue(titleKey)) }
+    var titleKey: String { "experiment.idea.\(rawValue)" }
+}
+
+extension Experiment {
+    /// 무엇을 바꿨는가 — 화면에 보일 말. 직접 적은 글은 적은 그대로 보인다.
+    var changeText: String { ideaKey.flatMap(ExperimentIdea.init)?.title ?? ownWords ?? "" }
+}
+
 /// 이번에 바꿀 것 하나.
 enum ExperimentChange: Equatable {
     case idea(ExperimentIdea)
